@@ -1,14 +1,14 @@
 {
- "updatedAt": "2026-11-29T13:29:27.600Z",
- "total": 357,
- "new": 0,
- "pushes": 0,
+ "updatedAt": "2026-11-29T21:48:34.852Z",
+ "total": 384,
+ "new": 31,
+ "pushes": 2,
  "sources": {
-  "dubaicareers": 270,
+  "dubaicareers": 294,
   "smartrecruiters:DeliveryHero": 104,
   "greenhouse:careem": 5,
-  "greenhouse:tamara": 20,
-  "workable:foodics": 21,
+  "greenhouse:tamara": 19,
+  "workable:foodics": 22,
   "workable:salla": 28,
   "workable:lucidya": 39,
   "amazon": 143,
@@ -696,6 +696,12 @@
   "am-41f36c7bec5f0711",
   "am-41fd677bec675317",
   "am-9a06898dc82fd854",
-  "am-bb23a57c30fd702e"
+  "am-bb23a57c30fd702e",
+  "du-d4ba45694c452152",
+  "du-0006106964c9dbbe",
+  "du-cbc28b69471a9649",
+  "du-c297f26941c4e9ba",
+  "wo-e0526019bc6bdedd",
+  "wo-91c01963c240508e"
  ]
 }
