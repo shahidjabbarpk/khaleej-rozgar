@@ -74,13 +74,14 @@ export function citiesOf(location: string, country: Country): string[] {
 
 const CATS: [Category, RegExp][] = [
   ['driver', /\bdriver|chauffeur|سائق|ڈرائیور/i],
+  // Security & Safety (HSE) before delivery/trades/office, so 'HSE Manager', 'Safety Coordinator' etc. land here.
+  ['security', /\b(q?hse|hsse|ehs|esh)\b|safety (officer|engineer|supervisor|manager|coordinator|specialist|inspector|advisor|adviser|technician|assistant|lead|steward|marshal)|fire ?fighter|fire (captain|warden|watch|safety)|security (guard|officer|supervisor)|guard\b|watchman|حارس|أمن|سلامة/i],
   ['delivery', /\bdelivery|rider|courier|dispatch|توصيل|مندوب/i],
-  ['security', /\bsecurity guard|security officer|guard\b|watchman|حارس|أمن/i],
-  ['cleaning', /\bclean|housekeep|janitor|laundry|نظافة/i],
-  ['hotel', /\bchef|cook|waiter|barista|kitchen|restaurant|hotel|hospitality|steward|f&b|food and beverage|طباخ/i],
-  ['construction', /\bconstruction|labou?r|mason|carpenter|plumber|welder|scaffold|steel fixer|foreman|painter\b/i],
-  ['factory', /\bfactory|warehouse|operator|picker|packer|forklift|logistics|inventory|production/i],
-  ['health', /\bnurse|doctor|physician|pharmac|medical|clinic|health|dental|radiolog|therapist|ممرض|طبيب/i],
+  ['cleaning', /\bclean|housekeep|janitor|laundry|domestic worker|houseboy|housemaid|\bmaid\b|نظافة/i],
+  ['hotel', /\bchef|cook|waiter|barista|kitchen|restaurant|hotel|hospitality|steward|f&b|food and beverage|commis|pastry|baker|butcher|butler|bartender|hostess|catering|طباخ/i],
+  ['factory', /\bfactory|warehouse|operator|picker|packer|packing|packag|forklift|logistics|inventory|production/i],
+  ['construction', /\bconstruction|labou?r|mason|carpenter|plumber|welder|scaffold|steel fixer|foreman|painter\b|helper|rigger|fabricator|metal worker|glass|\btile|installation worker/i],
+  ['health', /\bnurse|doctor|physician|paramedic|\bemt\b|anesthe|surgeon|caregiver|pharmac|medical|clinic|health|dental|radiolog|therapist|ممرض|طبيب/i],
   ['teaching', /\bteacher|lecturer|professor|tutor|instructor|educat|school|معلم/i],
   ['it', /\bsoftware|developer|engineer.*(software|data|cloud|devops|backend|frontend|mobile|ml|ai)|data scien|devops|it support|network|cyber|programmer|qa engineer|product manager|ux|ui designer|android|ios\b/i],
   ['engineering', /\bengineer|technician|electrician|mechanic|hvac|maintenance|surveyor|draftsman|mep\b|civil|مهندس|فني/i],

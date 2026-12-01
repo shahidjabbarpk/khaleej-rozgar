@@ -8,7 +8,7 @@
  * Run: node --experimental-strip-types scraper/build-feed.ts
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dedupe, fetchAllSources } from '../src/lib/sources.ts';
+import { categorize, dedupe, fetchAllSources } from '../src/lib/sources.ts';
 import { isStale } from '../src/lib/format.ts';
 import { checkPost } from '../src/lib/scam.ts';
 import { fetchAmazon, fetchCareerjet, fetchJooble, ROTATING } from './aggregators.ts';
@@ -86,7 +86,8 @@ async function main() {
   const ids = new Set(jobs.map((j) => j.id));
   const keepOld = prev.jobs.filter((j) => !ids.has(j.id) && (failed.has(j.source)
     || (ROTATING.includes(j.source) && Date.now() - Date.parse(j.firstSeen) < ROTATE_KEEP_DAYS * 86_400_000)));
-  jobs = [...jobs, ...keepOld].map((j) => ({ ...j, firstSeen: known.get(j.id)?.firstSeen ?? now }))
+  // category is re-derived so kept jobs follow the current category rules too
+  jobs = [...jobs, ...keepOld].map((j) => ({ ...j, category: j.source === 'admin' || j.source === 'user' ? j.category : categorize(j.title), firstSeen: known.get(j.id)?.firstSeen ?? now }))
     // old jobs are not live jobs: drop anything posted more than MAX_JOB_AGE_DAYS ago
     .filter((j) => !isStale(j))
     // never pass on a job that asks workers for money (visa fee, registration fee...) - same rule as user posts

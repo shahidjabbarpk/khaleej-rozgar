@@ -33,6 +33,21 @@ test('category from title', () => {
   assert.equal(categorize('Senior Backend Software Engineer'), 'it');
   assert.equal(categorize('Electrician'), 'engineering');
   assert.equal(categorize('Housekeeping attendant'), 'cleaning');
+  // safety / HSE jobs go to Security & Safety, not office/engineering
+  assert.equal(categorize('HSE Manager'), 'security');
+  assert.equal(categorize('Safety Coordinator'), 'security');
+  assert.equal(categorize('QHSE Coordinator - Logistics'), 'security');
+  assert.equal(categorize('Firefighter'), 'security');
+  assert.equal(categorize('Security Guard'), 'security');
+  // blue-collar titles that used to fall into 'other'
+  assert.equal(categorize('Factory Helper'), 'factory');
+  assert.equal(categorize('Heavy-Lift Rigger'), 'construction');
+  assert.equal(categorize('Commis II - Pastry'), 'hotel');
+  assert.equal(categorize('Male Domestic Workers / Houseboys'), 'cleaning');
+  assert.equal(categorize('EMT Basic'), 'health');
+  // no false hits
+  assert.equal(categorize('Senior Product Manager'), 'it');
+  assert.equal(categorize('Textile Operator'), 'factory');
 });
 
 test('Dubai Careers eligibility is read, never guessed', () => {
