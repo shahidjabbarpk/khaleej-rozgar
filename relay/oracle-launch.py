@@ -107,6 +107,9 @@ def main():
                     time.sleep(WAIT)
                     continue
                 raise
+            except (oci.exceptions.RequestException, OSError) as e:  # network blip: keep retrying
+                log(f"try {n}: network {type(e).__name__} -> retry in {WAIT}s")
+                time.sleep(WAIT)
     inst = oci.wait_until(comp, comp.get_instance(inst.id), "lifecycle_state", "RUNNING", max_wait_seconds=900).data
     att = comp.list_vnic_attachments(TEN, instance_id=inst.id).data[0]
     ip = net.get_vnic(att.vnic_id).data.public_ip
