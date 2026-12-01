@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-01T20:23:22.671Z",
- "total": 4799,
- "new": 31,
- "pushes": 15,
+ "updatedAt": "2026-12-01T21:23:21.191Z",
+ "total": 4812,
+ "new": 25,
+ "pushes": 11,
  "sources": {
   "dubaicareers": 285,
   "smartrecruiters:DeliveryHero": 102,
@@ -13,7 +13,7 @@
   "workable:lucidya": 38,
   "amazon": 139,
   "careerjet": "error: careerjet unreachable: fetch failed",
-  "jooble": 975
+  "jooble": 685
  },
  "pushed": [
   "du-d4acb9694c39a912",
@@ -5213,6 +5213,26 @@
   "jo-2da11b1f992b5256",
   "jo-7b80fd32f11ad004",
   "jo-cb003324a0ad917c",
-  "jo-cb4c07ff9fca2244"
+  "jo-cb4c07ff9fca2244",
+  "jo-457912ba41ea7c00",
+  "jo-54634be99b63cd80",
+  "jo-a3ebbbaf1a1177d4",
+  "jo-4cad00e4e3553ccd",
+  "jo-454293dc637ccbb7",
+  "jo-1bf612425d4b369c",
+  "jo-ce69bdd9f4701de8",
+  "jo-432899602e90b7d1",
+  "jo-50ad209c61724394",
+  "jo-a43026f3051b1df4",
+  "jo-d3492098f53919ef",
+  "jo-71455e2610d4fbb4",
+  "jo-44eb19cfb3aa3d8d",
+  "jo-173e05f8d9b8b477",
+  "jo-3c0b3a7e8babe1cf",
+  "jo-57fad61845c710c5",
+  "jo-74154d3fe43336cc",
+  "jo-a7433dcb2948c55a",
+  "jo-7b9f206b76d99c69",
+  "jo-fcd40b8c53162cdf"
  ]
 }
