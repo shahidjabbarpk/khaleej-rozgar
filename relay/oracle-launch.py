@@ -78,23 +78,28 @@ def main():
     if not inst:
         sub = ensure_network()
         ad = ident.list_availability_domains(TEN).data[0].name
-        imgs = comp.list_images(TEN, operating_system="Canonical Ubuntu", operating_system_version="24.04",
-                                shape="VM.Standard.A1.Flex", sort_by="TIMECREATED", sort_order="DESC").data
-        img = next(i for i in imgs if "Minimal" not in i.display_name)
-        log("image", img.display_name)
-        details = oci.core.models.LaunchInstanceDetails(
-            compartment_id=TEN, availability_domain=ad, display_name=NAME, shape="VM.Standard.A1.Flex",
-            shape_config=oci.core.models.LaunchInstanceShapeConfigDetails(ocpus=1, memory_in_gbs=6),
-            source_details=oci.core.models.InstanceSourceViaImageDetails(image_id=img.id, boot_volume_size_in_gbs=50),
-            create_vnic_details=oci.core.models.CreateVnicDetails(subnet_id=sub.id, assign_public_ip=True),
-            metadata={
-                "ssh_authorized_keys": (os.environ.get("RELAY_SSH_PUB") or (CRED / "oracle-relay-ssh.pub").read_text()).strip(),
-                "user_data": base64.b64encode((ROOT / "relay" / "cloud-init.yaml").read_bytes()).decode(),
-            })
+        def build(shape):
+            imgs = comp.list_images(TEN, operating_system="Canonical Ubuntu", operating_system_version="24.04",
+                                    shape=shape, sort_by="TIMECREATED", sort_order="DESC").data
+            img = next(i for i in imgs if "Minimal" not in i.display_name)
+            log(shape, "image", img.display_name)
+            flex = shape.endswith(".Flex")
+            return oci.core.models.LaunchInstanceDetails(
+                compartment_id=TEN, availability_domain=ad, display_name=NAME, shape=shape,
+                shape_config=oci.core.models.LaunchInstanceShapeConfigDetails(ocpus=1, memory_in_gbs=6) if flex else None,
+                source_details=oci.core.models.InstanceSourceViaImageDetails(image_id=img.id, boot_volume_size_in_gbs=50),
+                create_vnic_details=oci.core.models.CreateVnicDetails(subnet_id=sub.id, assign_public_ip=True),
+                metadata={
+                    "ssh_authorized_keys": (os.environ.get("RELAY_SSH_PUB") or (CRED / "oracle-relay-ssh.pub").read_text()).strip(),
+                    "user_data": base64.b64encode((ROOT / "relay" / "cloud-init.yaml").read_bytes()).decode(),
+                })
+        # Both are Always Free: ARM A1 (1 OCPU/6 GB) and AMD E2.1.Micro (1/8 OCPU, 1 GB). Try them in turn.
+        options = [build("VM.Standard.A1.Flex"), build("VM.Standard.E2.1.Micro")]
         n = 0
         while True:
             n += 1
             try:
+                details = options[(n - 1) % len(options)]
                 inst = comp.launch_instance(details).data
                 log("LAUNCHED after", n, "tries")
                 break
@@ -103,8 +108,12 @@ def main():
                     if ONCE and n >= 3:
                         log("no capacity yet, next scheduled run will retry")
                         return 0
-                    log(f"try {n}: {e.status} {e.message[:80]} -> retry in {WAIT}s")
+                    log(f"try {n} {details.shape}: {e.status} {e.message[:80]} -> retry in {WAIT}s")
                     time.sleep(WAIT)
+                    continue
+                if e.status == 404 and len(options) > 1:  # shape not offered in this region
+                    log(f"{details.shape} not available here, dropping it")
+                    options.remove(details)
                     continue
                 raise
             except (oci.exceptions.RequestException, OSError) as e:  # network blip: keep retrying
