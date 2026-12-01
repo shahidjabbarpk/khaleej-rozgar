@@ -1,0 +1,26 @@
+name: oracle-relay-launch
+# Retries creating the Always Free Careerjet relay VM until Oracle has A1 capacity.
+# Disable this workflow once the VM is RUNNING (the script is a no-op then anyway).
+on:
+  schedule: [{ cron: '*/10 * * * *' }]
+  workflow_dispatch:
+concurrency: { group: oracle-relay, cancel-in-progress: false }
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q oci
+      - name: launch
+        env:
+          OCI_KEY: ${{ secrets.OCI_KEY }}
+          OCI_CFG: ${{ secrets.OCI_CONFIG }}
+          RELAY_SSH_PUB: ${{ secrets.RELAY_SSH_PUB }}
+          ONCE: '1'
+        run: |
+          mkdir -p ~/.oci && printf '%s\n' "$OCI_KEY" > ~/.oci/key.pem && chmod 600 ~/.oci/key.pem
+          printf '%s\n' "$OCI_CFG" | sed "s#^key_file=.*#key_file=$HOME/.oci/key.pem#" > ~/.oci/config
+          OCI_CONFIG=~/.oci/config python -u relay/oracle-launch.py
