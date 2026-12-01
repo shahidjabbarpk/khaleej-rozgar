@@ -13,7 +13,7 @@ export interface RefreshResult {
 
 async function fetchJson(url: string): Promise<Feed> {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 15000);
+  const timer = setTimeout(() => ctrl.abort(), 35000); // feed is ~1 MB gzipped now; slow mobile data needs time
   try {
     // cache-buster: raw GitHub / jsDelivr cache a few minutes
     const r = await fetch(`${url}?t=${Math.floor(Date.now() / 300000)}`, { signal: ctrl.signal });

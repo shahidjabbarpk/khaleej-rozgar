@@ -54,6 +54,8 @@ const rawSeed = seed as unknown as Feed;
 // old jobs never show anywhere (Jobs, Govt, Alerts): drop them from the seed and every fresh feed
 const seedFeed: Feed = { ...rawSeed, jobs: rawSeed.jobs.filter((j) => !isStale(j)) };
 
+const PERSIST_MAX_JOBS = 2500;
+
 export const useApp = create<AppState>()(
   persist(
     (set, get) => ({
@@ -99,7 +101,7 @@ export const useApp = create<AppState>()(
           updatedAt: feed.updatedAt,
           lastChecked: new Date().toISOString(),
           // remember ids after they leave the feed so they never re-alert
-          seenIds: [...new Set([...feed.jobs.map((j) => j.id), ...get().seenIds])].slice(0, 6000),
+          seenIds: [...new Set([...feed.jobs.map((j) => j.id), ...get().seenIds])].slice(0, 15000),
           saved,
         });
         return fresh;
@@ -122,7 +124,13 @@ export const useApp = create<AppState>()(
       name: 'khaleej-app',
       version: 1,
       storage: createJSONStorage(() => Storage),
-      partialize: ({ ingest, toggleSave, addAlert, set, syncing, ...rest }) => rest,
+      // The feed has 5000+ jobs (5 MB). Saving all of them on every change made each tap rewrite 5 MB, so only
+      // the picked country's jobs are kept on the phone (newest 2500 when no country). The rest comes back
+      // with the next feed refresh, which runs on every start.
+      partialize: ({ ingest, toggleSave, addAlert, set, syncing, jobs, ...rest }) => ({
+        ...rest,
+        jobs: rest.country ? jobs.filter((j) => j.country === rest.country || j.source === 'user') : jobs.slice(0, PERSIST_MAX_JOBS),
+      }),
     },
   ),
 );
