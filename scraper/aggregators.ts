@@ -5,9 +5,10 @@
  *
  *  - Amazon jobs (no key): amazon.jobs public search JSON, Gulf countries only.
  *  - Careerjet (CAREERJET_KEY): https://www.careerjet.com/partners/api - one publisher key, all 6 Gulf locales.
- *    Careerjet only answers declared fixed server IPs, and GitHub runners have none, so calls go through the
- *    PakJobs fixed-IP relay on the marketing-bot EC2 (CAREERJET_URL, default below; IP 18.139.102.249 must be
- *    declared on the itgreenservices.com website in the Careerjet publisher account).
+ *    Careerjet only answers declared fixed server IPs, and GitHub runners have none, so calls go through our
+ *    fixed-IP relay (relay/, secret CAREERJET_URL = https://cj.<IP>.sslip.io/v4/query). The relay IP must be
+ *    declared on the itgreenservices.com website in the Careerjet publisher account. Since 2026-12-02 the relay
+ *    runs on AWS EC2 (Mumbai) 15.207.9.65 until the Oracle Always Free VM is available.
  *  - Jooble (JOOBLE_KEYS = {"ae":"key","sa":"key",...}): one free key per country site, 100 requests/day each.
  *
  * Queries rotate by the hour so the free limits are never hit; build-feed.ts keeps aggregator jobs for a few
@@ -73,17 +74,18 @@ async function publicIp(): Promise<string> {
   return myIp;
 }
 
-const CAREERJET_URL = process.env.CAREERJET_URL || 'https://cj.18.139.102.249.sslip.io/v4/query';
-const RELAY_IP = '18.139.102.249';
+const CAREERJET_URL = process.env.CAREERJET_URL || 'https://cj.15.207.9.65.sslip.io/v4/query';
+const RELAY_IP = CAREERJET_URL.match(/cj\.(\d+\.\d+\.\d+\.\d+)\.sslip\.io/)?.[1] ?? '';
+const REFERER = 'https://itgreenservices.com/app/privacy'; // Careerjet ties the key to the declared website
 
 export async function fetchCareerjet(now: string, key = process.env.CAREERJET_KEY): Promise<Job[]> {
   if (!key) return [];
   const auth = `Basic ${Buffer.from(`${key}:`).toString('base64')}`;
-  const ip = CAREERJET_URL.includes(RELAY_IP) ? RELAY_IP : await publicIp();
+  const ip = RELAY_IP || await publicIp();
   // relay down / IP not declared: give up for this hour after one quick check instead of 24 slow timeouts
   try {
     const ping = await fetch(`${CAREERJET_URL}?locale_code=en_AE&keywords=driver&page_size=1&user_ip=${ip}&user_agent=x`,
-      { headers: { Authorization: auth }, signal: AbortSignal.timeout(15000) });
+      { headers: { Authorization: auth, Referer: REFERER }, signal: AbortSignal.timeout(15000) });
     if (!ping.ok) throw new Error(`HTTP ${ping.status} ${(await ping.text()).slice(0, 120)}`);
   } catch (e) {
     throw new Error(`careerjet unreachable: ${(e as Error).message}`);
@@ -95,7 +97,7 @@ export async function fetchCareerjet(now: string, key = process.env.CAREERJET_KE
       const q = new URLSearchParams({ locale_code: `en_${cc.toUpperCase()}`, keywords: TRADE_QUERIES[qi]!, sort: 'date', page_size: '50',
         fragment_size: '400', user_ip: ip, user_agent: UA });
       try {
-        const d = (await (await get(`${CAREERJET_URL}?${q}`, { headers: { Authorization: auth } })).json()) as
+        const d = (await (await get(`${CAREERJET_URL}?${q}`, { headers: { Authorization: auth, Referer: REFERER } })).json()) as
           { type?: string; jobs?: { title: string; company?: string; date?: string; description?: string; locations?: string; salary?: string; url: string }[] };
         for (const j of d.jobs ?? []) {
           out.push(make({ source: 'careerjet', key: j.url.replace(/^https?:\/\/[^/]+\//, ''), title: j.title,

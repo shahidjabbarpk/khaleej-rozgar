@@ -69,5 +69,6 @@ runcmd:
   - curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' -o /etc/apt/sources.list.d/caddy-stable.list
   - apt-get update && apt-get install -y caddy
   - systemctl daemon-reload && systemctl enable --now careerjet-relay
+  - sleep 60  # let a fixed/elastic IP get attached first (AWS EIP is associated right after launch)
   - IP=$(curl -s https://api.ipify.org); printf 'cj.%s.sslip.io {\n  reverse_proxy 127.0.0.1:4100\n}\n' "$IP" > /etc/caddy/Caddyfile
   - systemctl restart caddy
