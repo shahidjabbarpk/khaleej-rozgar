@@ -305,10 +305,12 @@ const norm = (x: string | undefined) => (x ?? '').toLowerCase().replace(/[^\p{L}
 export function dedupe(jobs: Job[]): Job[] {
   const seen = new Set<string>();
   return jobs.filter((j) => {
-    const sig = `~${norm(j.organization)}|${norm(j.title)}|${j.country}|${norm(j.cities?.[0])}`;
-    if (seen.has(j.id) || seen.has(sig)) return false;
+    // the near-duplicate check needs a real employer name: "Driver" at "Employer" twice is two different jobs
+    const org = norm(j.organization);
+    const sig = org && org !== 'employer' ? `~${org}|${norm(j.title)}|${j.country}|${norm(j.cities?.[0])}` : null;
+    if (seen.has(j.id) || (sig && seen.has(sig))) return false;
     seen.add(j.id);
-    seen.add(sig);
+    if (sig) seen.add(sig);
     return true;
   });
 }

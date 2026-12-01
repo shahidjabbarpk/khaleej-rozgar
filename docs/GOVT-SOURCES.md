@@ -23,3 +23,13 @@ To add a company:
 2. Add one line to `BOARDS`. The next hourly run picks it up.
 
 **Careerjet** (thousands of jobs) needs Shahid's publisher key + a registered website. It can be added later through the existing EC2 relay (fixed IP 18.139.102.249).
+
+## Blue-collar + all trades: official job-search APIs (2026-12-01)
+`scraper/aggregators.ts` (feed only, never in the app). Trade queries (driver, labour helper, cleaner, security guard,
+safety/HSE officer, electrician, welder, cook, warehouse, nurse...) rotate by the hour.
+- **Jooble REST API** - free key per country site (100 requests/day each), keys emailed to shahidjabbarpk@gmail.com.
+  Secret `JOOBLE_KEYS` = `{"ae":..,"sa":..,"qa":..,"kw":..}`. Oman has no Jooble site. Bahrain form did not submit (retry later).
+- **Careerjet API** - key of website itgreenservices.com in the publisher account, secret `CAREERJET_KEY`. Only answers
+  declared fixed IPs, so calls go via the PakJobs relay `https://cj.18.139.102.249.sslip.io` (marketing-bot EC2).
+  TODO when the EC2 is up: declare `18.139.102.249` on the itgreenservices.com website ("Server IP addresses").
+- **Amazon jobs** - public search JSON, no key.
