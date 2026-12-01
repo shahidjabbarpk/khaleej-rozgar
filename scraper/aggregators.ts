@@ -77,6 +77,7 @@ async function publicIp(): Promise<string> {
 const CAREERJET_URL = process.env.CAREERJET_URL || 'https://cj.15.207.9.65.sslip.io/v4/query';
 const RELAY_IP = CAREERJET_URL.match(/cj\.(\d+\.\d+\.\d+\.\d+)\.sslip\.io/)?.[1] ?? '';
 const REFERER = 'https://itgreenservices.com/app/privacy'; // Careerjet ties the key to the declared website
+const OMAN_PAGES = 36; // Careerjet en_OM all-jobs pages to walk (about 650-700 jobs)
 
 export async function fetchCareerjet(now: string, key = process.env.CAREERJET_KEY): Promise<Job[]> {
   if (!key) return [];
@@ -91,25 +92,30 @@ export async function fetchCareerjet(now: string, key = process.env.CAREERJET_KE
     throw new Error(`careerjet unreachable: ${(e as Error).message}`);
   }
   const out: Job[] = [];
+  type CjJob = { title: string; company?: string; date?: string; description?: string; locations?: string; salary?: string; url: string };
+  const query = async (cc: Country, params: Record<string, string>, label: string) => {
+    const q = new URLSearchParams({ locale_code: `en_${cc.toUpperCase()}`, sort: 'date', page_size: '50',
+      fragment_size: '400', user_ip: ip, user_agent: UA, ...params });
+    try {
+      const d = (await (await get(`${CAREERJET_URL}?${q}`, { headers: { Authorization: auth, Referer: REFERER } })).json()) as
+        { type?: string; jobs?: CjJob[] };
+      for (const j of d.jobs ?? []) {
+        out.push(make({ source: 'careerjet', key: j.url.replace(/^https?:\/\/[^/]+\//, ''), title: j.title,
+          organization: j.company || 'Employer', country: cc, location: j.locations || COUNTRY_NAME[cc], url: j.url,
+          postedDate: isoDay(j.date), description: [j.salary ? `Salary: ${j.salary}` : '', j.description ?? ''].filter(Boolean).join('\n\n'), now }));
+      }
+    } catch (e) {
+      console.log(`careerjet ${cc} ${label}: ${(e as Error).message}`);
+    }
+    await sleep(400);
+  };
   // 6 countries x 4 trades per hour -> every trade in every country about once every 6-7 hours
   for (const qi of hourSlot(TRADE_QUERIES.length, 4)) {
-    for (const cc of COUNTRIES) {
-      const q = new URLSearchParams({ locale_code: `en_${cc.toUpperCase()}`, keywords: TRADE_QUERIES[qi]!, sort: 'date', page_size: '50',
-        fragment_size: '400', user_ip: ip, user_agent: UA });
-      try {
-        const d = (await (await get(`${CAREERJET_URL}?${q}`, { headers: { Authorization: auth, Referer: REFERER } })).json()) as
-          { type?: string; jobs?: { title: string; company?: string; date?: string; description?: string; locations?: string; salary?: string; url: string }[] };
-        for (const j of d.jobs ?? []) {
-          out.push(make({ source: 'careerjet', key: j.url.replace(/^https?:\/\/[^/]+\//, ''), title: j.title,
-            organization: j.company || 'Employer', country: cc, location: j.locations || COUNTRY_NAME[cc], url: j.url,
-            postedDate: isoDay(j.date), description: [j.salary ? `Salary: ${j.salary}` : '', j.description ?? ''].filter(Boolean).join('\n\n'), now }));
-        }
-      } catch (e) {
-        console.log(`careerjet ${cc} "${TRADE_QUERIES[qi]}": ${(e as Error).message}`);
-      }
-      await sleep(400);
-    }
+    for (const cc of COUNTRIES) await query(cc, { keywords: TRADE_QUERIES[qi]! }, `"${TRADE_QUERIES[qi]}"`);
   }
+  // Oman has no Jooble site and few trade-keyword hits, so also walk Careerjet's full Oman list
+  // (~650 jobs, 20 a page): 6 pages an hour -> all of it every ~6 hours, kept 7 days by build-feed.
+  for (const pg of hourSlot(OMAN_PAGES, 6)) await query('om', { page: String(pg + 1) }, `all page ${pg + 1}`);
   return out;
 }
 
