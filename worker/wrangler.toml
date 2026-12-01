@@ -11,9 +11,14 @@ compatibility_date = "2026-10-01"
 
 [vars]
 FIREBASE_PROJECT_NUMBER = "18725941989"   # App Check: project number of the Khaleej Rozgar Firebase project
+RELAY_RETRY = "true"  # also start oracle-relay.yml each hour until the Oracle relay VM exists; then set "false"
 REQUIRE_APP_CHECK = "false"  # turn to "true" once App Check (Play Integrity) is registered after the Play listing
 
 [[d1_databases]]
 binding = "DB"
 database_name = "khaleej-rozgar"
 database_id = "4bc1dc30-80f5-4deb-81b9-ca2b2ba2b659"
+
+# Hourly: start the GitHub feed workflow on time (GitHub's own schedule runs late). See scheduled() in src/index.js.
+[triggers]
+crons = ["23 * * * *"]

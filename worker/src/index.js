@@ -42,6 +42,23 @@ export default {
       return json({ error: String(e?.message ?? e) }, 500);
     }
   },
+
+  // GitHub's own hourly cron for the feed often starts 6-9 hours late; this Cron Trigger starts it on time.
+  // Needs secret GH_DISPATCH_TOKEN (fine-grained PAT, this repo only, Actions: read & write). No token -> no-op.
+  async scheduled(event, env, ctx) {
+    if (!env.GH_DISPATCH_TOKEN) return;
+    const run = (wf) => fetch(`https://api.github.com/repos/shahidjabbarpk/khaleej-rozgar/actions/workflows/${wf}/dispatches`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`, accept: 'application/vnd.github+json',
+        'user-agent': 'khaleej-rozgar-worker', 'content-type': 'application/json',
+      },
+      body: JSON.stringify({ ref: 'main' }),
+    }).then((r) => { if (!r.ok) console.log('dispatch', wf, r.status); });
+    const jobs = [run('feed.yml')];
+    if (env.RELAY_RETRY === 'true') jobs.push(run('oracle-relay.yml'));
+    ctx.waitUntil(Promise.all(jobs));
+  },
 };
 
 // ---------------------------------------------------------------- /found
