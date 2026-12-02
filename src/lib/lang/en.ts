@@ -401,6 +401,23 @@ export const en = {
   neverMissHint: 'Allow notifications and we will tell you as soon as a job for you is posted.',
   allow: 'Allow',
   notNow: 'Not now',
+  // my job types / workers / CV designs (2026-12)
+  change: 'Change',
+  cvDownload: 'Download PDF',
+  cvPickTemplate: 'Choose a CV design',
+  cvPickTemplateHint: 'Pick a design first. You can change it any time.',
+  cvSaved: 'CV saved as PDF in the folder you chose.',
+  cvTemplate: 'Design',
+  cvUseTemplate: 'Use this design',
+  'cvTpl.modern': 'Modern',
+  'cvTpl.classic': 'Classic',
+  'cvTpl.sidebar': 'Side colour',
+  'cvTpl.simple': 'Simple',
+  pickYourField: 'What is your field?',
+  pickYourFieldHint: 'Pick the work you do. \'My job types\' will show these jobs, and new ones come as alerts.',
+  postYourself: 'Post yourself - I need a job',
+  postYourselfHint: 'Your name, work and WhatsApp are shown here so employers can call you. Free.',
+  showMyJobs: 'Show my jobs',
 };
 
 export type Key = keyof typeof en;

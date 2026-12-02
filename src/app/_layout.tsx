@@ -145,6 +145,7 @@ export default function RootLayout() {
         <Stack.Screen name="saved" />
         <Stack.Screen name="jobs" />
         <Stack.Screen name="browse" />
+        <Stack.Screen name="workers" />
         <Stack.Screen name="cv" />
         <Stack.Screen name="info" />
         <Stack.Screen name="verify" />

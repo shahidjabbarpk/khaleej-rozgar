@@ -10,7 +10,7 @@ import { BottomBanner } from '@/lib/ads';
 import { refreshJobs } from '@/lib/feed';
 import { listedJobs, sortJobs } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import { COUNTRIES, COUNTRY_META, countryName, jobInArea } from '@/lib/places';
+import { CITIES, COUNTRIES, COUNTRY_META, countryName, jobInArea } from '@/lib/places';
 import { ALL_CATEGORIES, useApp } from '@/lib/store';
 import { CATEGORY_META, font, useTheme } from '@/lib/theme';
 import type { Country } from '@/lib/types';
@@ -43,6 +43,13 @@ export default function Home() {
     for (const j of mine) m[j.category] = (m[j.category] ?? 0) + 1;
     return ALL_CATEGORIES.filter((k) => m[k]).map((k) => ({ k, n: m[k]! })).sort((a, b) => b.n - a.n);
   }, [mine]);
+  // a country is picked at the top, so show its cities (with counts) instead of the six countries
+  const byCity = useMemo(() => {
+    if (!country) return [];
+    const inCountry = listed.filter((j) => j.country === country);
+    return CITIES[country].map((city) => ({ city, n: inCountry.filter((j) => j.cities.includes(city)).length }))
+      .filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+  }, [listed, country]);
   const latest = useMemo(() => sortJobs(mine, 'newest').slice(0, 5), [mine]);
 
   const search = () => router.push({ pathname: '/jobs', params: q.trim() ? { q: q.trim() } : {} });
@@ -109,20 +116,40 @@ export default function Home() {
           </View>
         </View>
 
-        {/* jobs by country */}
-        <SectionHead title={t('jobsByCountry')} action={t('viewAll')} onAction={() => router.push({ pathname: '/browse', params: { by: 'country' } })} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
-          {countries.map((cc) => (
-            <Tap key={cc} onPress={() => router.push({ pathname: '/jobs', params: { cc } })}
-              style={[styles.countryCard, { backgroundColor: c.card, borderColor: cc === country ? c.blue : c.border }]}>
-              <View style={[styles.flagTile, { backgroundColor: c.primarySoft }]}>
-                <Text style={styles.flag}>{COUNTRY_META[cc].flag}</Text>
-              </View>
-              <Text style={[styles.countryName, tf('bold'), { color: c.text }]} numberOfLines={1}>{countryName(cc, lang)}</Text>
-              <Text style={[styles.count, tf(), { color: c.sub }]}>{byCountry[cc] ?? 0} {t('jobsWord')}</Text>
-            </Tap>
-          ))}
-        </ScrollView>
+        {/* jobs by city (country picked) or by country (All Gulf) */}
+        {country ? (
+          <>
+            <SectionHead title={t('jobsByCity')} action={t('viewAll')} onAction={() => router.push({ pathname: '/browse', params: { by: 'city' } })} />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
+              {byCity.map(({ city: name, n }) => (
+                <Tap key={name} onPress={() => router.push({ pathname: '/jobs', params: { cc: country, city: name } })}
+                  style={[styles.cityCard, { backgroundColor: c.card, borderColor: c.border }]}>
+                  <View style={[styles.cityIcon, { backgroundColor: c.primarySoft }]}>
+                    <Icon name="city-variant-outline" size={26} color={c.primary} />
+                  </View>
+                  <Text style={[styles.countryName, tf('bold'), { color: c.text }]} numberOfLines={1}>{name}</Text>
+                  <Text style={[styles.count, tf(), { color: c.sub }]}>{n} {t('jobsWord')}</Text>
+                </Tap>
+              ))}
+            </ScrollView>
+          </>
+        ) : (
+          <>
+            <SectionHead title={t('jobsByCountry')} action={t('viewAll')} onAction={() => router.push({ pathname: '/browse', params: { by: 'country' } })} />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
+              {countries.map((cc) => (
+                <Tap key={cc} onPress={() => router.push({ pathname: '/jobs', params: { cc } })}
+                  style={[styles.countryCard, { backgroundColor: c.card, borderColor: c.border }]}>
+                  <View style={[styles.flagTile, { backgroundColor: c.primarySoft }]}>
+                    <Text style={styles.flag}>{COUNTRY_META[cc].flag}</Text>
+                  </View>
+                  <Text style={[styles.countryName, tf('bold'), { color: c.text }]} numberOfLines={1}>{countryName(cc, lang)}</Text>
+                  <Text style={[styles.count, tf(), { color: c.sub }]}>{byCountry[cc] ?? 0} {t('jobsWord')}</Text>
+                </Tap>
+              ))}
+            </ScrollView>
+          </>
+        )}
 
         {/* jobs by job type (in the user's country) */}
         <SectionHead title={t('jobsByCategory')} action={t('viewAll')} onAction={() => router.push({ pathname: '/browse', params: { by: 'category' } })} />
@@ -145,7 +172,7 @@ export default function Home() {
         </Tap>
 
         {/* workers */}
-        <Tap onPress={() => router.push({ pathname: '/jobs', params: { seg: 'workers' } })}
+        <Tap onPress={() => router.push('/workers')}
           style={[styles.card, { backgroundColor: c.card, borderColor: c.border, marginTop: 18 }]}>
           <View style={[styles.cardIcon, { backgroundColor: c.primarySoft }]}>
             <Icon name="account-hard-hat" size={28} color={c.primary} />
@@ -204,6 +231,8 @@ const styles = StyleSheet.create({
   flag: { fontSize: 44 },
   countryName: { fontSize: 15 },
   count: { fontSize: 13, marginTop: 2 },
+  cityCard: { width: 128, borderRadius: 16, borderWidth: 1, padding: 12, gap: 4 },
+  cityIcon: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   catCard: { width: 150, borderRadius: 16, borderWidth: 1, padding: 14, gap: 6 },
   catName: { fontSize: 14.5, lineHeight: 20, minHeight: 40 },
   bigBtn: { marginHorizontal: 16, marginTop: 4, height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

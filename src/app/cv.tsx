@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Field } from '@/components/community';
 import { confirmAction, Icon, Tap, useStatusBar } from '@/components/ui';
 import { track } from '@/lib/analytics';
-import { type CvData, type CvRow, EMPTY_CV, exportCv, validateCv } from '@/lib/cv';
+import { CV_TEMPLATES, type CvData, type CvRow, type CvTemplate, downloadCv, EMPTY_CV, exportCv, validateCv } from '@/lib/cv';
 import { useI18n } from '@/lib/i18n';
 import type { Key } from '@/lib/lang/en';
 import { useApp } from '@/lib/store';
@@ -23,7 +23,10 @@ export default function CvBuilder() {
   const saved = useApp((s) => s.cv);
   const profile = useApp((s) => s.profile);
   const [cv, setCv] = useState<CvData>(() => saved ?? { ...EMPTY_CV, name: profile?.name ?? '', phone: profile?.whatsapp ?? '' });
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'download' | 'share' | null>(null);
+  const [done, setDone] = useState(false);
+  // the template is chosen first; "Change" brings this picker back
+  const [choosing, setChoosing] = useState(!cv.template);
   const [err, setErr] = useState<string | null>(null);
   // field errors show only after the first "Make PDF" tap, then update live while the user fixes them
   const [tried, setTried] = useState(false);
@@ -54,20 +57,52 @@ export default function CvBuilder() {
     if (small.base64) setCv((p) => ({ ...p, photo: `data:image/jpeg;base64,${small.base64}` }));
   };
 
-  const make = async () => {
+  const make = async (kind: 'download' | 'share') => {
     setTried(true);
     if (Object.keys(validateCv(cv)).length) { setErr(t('cvFixErrors')); return; }
     setErr(null);
-    setBusy(true);
+    setDone(false);
+    setBusy(kind);
     try {
-      await exportCv(cv);
-      track('cv_created', { photo: !!cv.photo });
+      if (kind === 'download') {
+        if (await downloadCv(cv)) setDone(true);
+      } else {
+        await exportCv(cv);
+      }
+      track('cv_created', { photo: !!cv.photo, template: cv.template ?? 'modern', kind });
     } catch {
       setErr(t('errorGeneric'));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
+
+  const pickTemplate = (id: CvTemplate) => { setCv((p) => ({ ...p, template: id })); setChoosing(false); };
+
+  if (choosing) {
+    return (
+      <View style={{ flex: 1, backgroundColor: c.bg }}>
+        <ScrollView contentContainerStyle={{ paddingBottom: 30 + insets.bottom }}>
+          <LinearGradient colors={[c.heroA, c.heroB]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+            style={[styles.hero, { paddingTop: insets.top + 10 }]}>
+            <Tap onPress={() => (cv.template ? setChoosing(false) : router.back())} style={styles.back}><Icon name="arrow-left" size={22} color="#fff" /></Tap>
+            <Text style={[styles.h1, tf('bold')]}>{t('cvPickTemplate')}</Text>
+            <Text style={[styles.sub, tf()]}>{t('cvPickTemplateHint')}</Text>
+          </LinearGradient>
+          <View style={styles.tplGrid}>
+            {CV_TEMPLATES.map((tp) => (
+              <Tap key={tp.id} onPress={() => pickTemplate(tp.id)}
+                style={[styles.tplCard, { backgroundColor: c.card, borderColor: cv.template === tp.id ? c.blue : c.border }]}>
+                <TemplatePreview id={tp.id} color={tp.color} />
+                <Text style={[tf('bold'), { color: c.text, fontSize: 15, marginTop: 10 }]}>{t(`cvTpl.${tp.id}` as Key)}</Text>
+                <Text style={[tf(), { color: c.blue, fontSize: 13 }]}>{t('cvUseTemplate')}</Text>
+              </Tap>
+            ))}
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
 
   const rowsBlock = (list: List, heads: [string, string, string]) => (
     <View>
@@ -92,7 +127,7 @@ export default function CvBuilder() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingBottom: 120 + insets.bottom }} keyboardShouldPersistTaps="handled">
-        <LinearGradient colors={['#0F172A', '#1E3A8A', '#3B82F6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+        <LinearGradient colors={[c.heroA, c.heroB, c.heroC]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
           style={[styles.hero, { paddingTop: insets.top + 10 }]}>
           <Tap onPress={() => router.back()} style={styles.back}><Icon name="arrow-left" size={22} color="#fff" /></Tap>
           <Text style={[styles.h1, tf('bold')]}>📄 {t('cvBuilder')}</Text>
@@ -101,6 +136,11 @@ export default function CvBuilder() {
         </LinearGradient>
 
         <View style={{ padding: 16 }}>
+          <View style={[styles.tplRow, { backgroundColor: c.card, borderColor: c.border }]}>
+            <Icon name="palette-outline" size={20} color={c.primary} />
+            <Text style={[tf(), { color: c.text, flex: 1, fontSize: 14 }]}>{t('cvTemplate')}: <Text style={tf('bold')}>{t(`cvTpl.${cv.template ?? 'modern'}` as Key)}</Text></Text>
+            <Tap onPress={() => setChoosing(true)}><Text style={[tf('bold'), { color: c.blue, fontSize: 14 }]}>{t('change')}</Text></Tap>
+          </View>
           <Section title={t('profileTitle')} icon="account-outline" />
           <View style={styles.photoRow}>
             <Tap onPress={pickPhoto} style={[styles.photo, { backgroundColor: c.cardAlt, borderColor: c.border }]}>
@@ -143,23 +183,54 @@ export default function CvBuilder() {
           <Field label={t('skills')} value={cv.skills} onChange={f('skills')} placeholder="MS Office, Typing 40 wpm, Communication" maxLength={300} />
           <Field label={t('languages')} value={cv.languages} onChange={f('languages')} maxLength={100} />
           {err && <Text style={[styles.err, tf(), { color: c.danger }]}>{err}</Text>}
+          {done && <Text style={[styles.err, tf('bold'), { color: c.ok }]}>{t('cvSaved')}</Text>}
         </View>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 14, backgroundColor: c.card, borderTopColor: c.border }]}>
-        <Tap onPress={make} disabled={busy} style={{ flex: 1 }}>
-          <LinearGradient colors={['#1E3A8A', '#3B82F6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.btn}>
-            {busy ? <ActivityIndicator color="#fff" /> : (
+        <View style={styles.btnRow}>
+          <Tap onPress={() => make('download')} disabled={!!busy} style={[styles.btn, { flex: 1.4, backgroundColor: c.accent }]}>
+            {busy === 'download' ? <ActivityIndicator color="#fff" /> : (
               <>
-                <Icon name="file-pdf-box" size={22} color="#fff" />
-                <Text style={[styles.btnText, tf('bold')]}>{t('makePdf')}</Text>
+                <Icon name="download" size={22} color="#fff" />
+                <Text style={[styles.btnText, tf('bold')]}>{t('cvDownload')}</Text>
               </>
             )}
-          </LinearGradient>
-        </Tap>
+          </Tap>
+          <Tap onPress={() => make('share')} disabled={!!busy} style={[styles.btn, styles.btnOutline, { flex: 1, borderColor: c.primary }]}>
+            {busy === 'share' ? <ActivityIndicator color={c.primary} /> : (
+              <>
+                <Icon name="share-variant" size={20} color={c.primary} />
+                <Text style={[styles.btnText, tf('bold'), { color: c.primary }]}>{t('share')}</Text>
+              </>
+            )}
+          </Tap>
+        </View>
       </View>
     </KeyboardAvoidingView>
   );
+}
+
+/** Small drawing of each CV design for the picker. */
+function TemplatePreview({ id, color }: { id: CvTemplate; color: string }) {
+  const line = (w: `${number}%`, h = 4, o = 0.18) => <View style={{ width: w, height: h, borderRadius: 2, backgroundColor: color, opacity: o, marginTop: 5 }} />;
+  if (id === 'sidebar') {
+    return (
+      <View style={[styles.paper, { flexDirection: 'row' }]}>
+        <View style={{ width: '36%', backgroundColor: color, borderRadius: 4, padding: 5, alignItems: 'center' }}>
+          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.75)' }} />
+          {[0, 1, 2, 3].map((i) => <View key={i} style={{ width: '90%', height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.55)', marginTop: 5 }} />)}
+        </View>
+        <View style={{ flex: 1, paddingLeft: 6 }}>{line('70%', 5, 0.9)}{line('100%')}{line('90%')}{line('60%', 5, 0.9)}{line('100%')}{line('80%')}</View>
+      </View>
+    );
+  }
+  const head = id === 'modern'
+    ? <View style={{ height: 26, borderRadius: 4, backgroundColor: color, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 5, gap: 5 }}><View style={{ width: 16, height: 16, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.8)' }} /><View style={{ width: '50%', height: 5, borderRadius: 2, backgroundColor: '#fff' }} /></View>
+    : id === 'classic'
+      ? <View style={{ alignItems: 'center', borderBottomWidth: 2, borderColor: color, paddingBottom: 4 }}><View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: color, opacity: 0.3 }} /><View style={{ width: '60%', height: 5, borderRadius: 2, backgroundColor: color, marginTop: 4 }} /></View>
+      : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderBottomWidth: 3, borderColor: color, paddingBottom: 4 }}><View style={{ width: 16, height: 16, borderRadius: 3, backgroundColor: '#bbb' }} /><View style={{ width: '50%', height: 5, borderRadius: 2, backgroundColor: '#333' }} /></View>;
+  return <View style={styles.paper}>{head}{line('45%', 4, 0.9)}{line('100%')}{line('85%')}{line('45%', 4, 0.9)}{line('100%')}{line('70%')}</View>;
 }
 
 function Section({ title, icon }: { title: string; icon: any }) {
@@ -190,6 +261,12 @@ const styles = StyleSheet.create({
   add: { flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', height: 44, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', marginBottom: 6 },
   err: { textAlign: 'center', fontSize: 13, marginTop: 6 },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
-  btn: { flexDirection: 'row', gap: 8, height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  btnRow: { flexDirection: 'row', gap: 10 },
+  btn: { flexDirection: 'row', gap: 8, height: 54, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  btnOutline: { borderWidth: 2, backgroundColor: 'transparent' },
+  tplGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, padding: 16 },
+  tplCard: { width: '47.8%', borderRadius: 16, borderWidth: 2, padding: 12, alignItems: 'center' },
+  paper: { width: '100%', aspectRatio: 0.72, backgroundColor: '#fff', borderRadius: 6, padding: 8, borderWidth: 1, borderColor: '#e3e6ec' },
+  tplRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, borderWidth: 1, marginBottom: 14 },
   btnText: { color: '#fff', fontSize: 16 },
 });

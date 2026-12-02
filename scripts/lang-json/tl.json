@@ -356,5 +356,21 @@
 "neverMissTitle": "Huwag palampasin ang bagong trabaho",
 "neverMissHint": "Payagan ang notifications at sasabihan ka namin agad kapag may trabaho para sa iyo.",
 "allow": "Payagan",
-"notNow": "Hindi muna"
+"notNow": "Hindi muna",
+"change": "Palitan",
+"cvDownload": "I-download ang PDF",
+"cvPickTemplate": "Pumili ng disenyo ng CV",
+"cvPickTemplateHint": "Pumili muna ng disenyo. Mapapalitan mo ito kahit kailan.",
+"cvSaved": "Na-save ang CV bilang PDF sa folder na pinili mo.",
+"cvTemplate": "Disenyo",
+"cvUseTemplate": "Gamitin ang disenyong ito",
+"cvTpl.modern": "Moderno",
+"cvTpl.classic": "Klasiko",
+"cvTpl.sidebar": "Kulay sa gilid",
+"cvTpl.simple": "Simple",
+"pickYourField": "Ano ang larangan mo?",
+"pickYourFieldHint": "Piliin ang trabahong ginagawa mo. Ipapakita ang mga ito sa \"Mga uri ng trabaho ko\" at darating ang bago bilang alert.",
+"postYourself": "I-post ang sarili - kailangan ko ng trabaho",
+"postYourselfHint": "Ipapakita rito ang pangalan, trabaho at WhatsApp mo para matawagan ka ng employer. Libre.",
+"showMyJobs": "Ipakita ang mga trabaho ko"
 }

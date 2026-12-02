@@ -1,21 +1,20 @@
 import { useNetworkState } from 'expo-network';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Dropdown } from '@/components/Dropdown';
 import { CountryButton, Hero } from '@/components/Header';
 import { JobList } from '@/components/JobList';
+import { JobTypePicker } from '@/components/JobTypePicker';
 import { EmptyState, Icon, Tap, useStatusBar } from '@/components/ui';
-import { WorkerCard } from '@/components/WorkerCard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BottomBanner } from '@/lib/ads';
-import { communityReady, fetchSeekers } from '@/lib/community';
 import { refreshJobs } from '@/lib/feed';
 import { isNew, jobAgeDays, MAX_JOB_AGE_DAYS, sortJobs } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { CITIES, jobInArea } from '@/lib/places';
 import { ALL_CATEGORIES, useApp } from '@/lib/store';
 import { CATEGORY_META, font, useTheme } from '@/lib/theme';
-import type { Category, Country, Eligibility, Seeker } from '@/lib/types';
+import type { Category, Country, Eligibility } from '@/lib/types';
 import type { IconName } from '@/components/ui';
 
 const ELIG: Eligibility[] = ['expats', 'visa', 'anyone', 'locals'];
@@ -23,13 +22,14 @@ const AGES = ['1', '3', '7', '30'] as const; // posted within N days
 
 /**
  * The full job list with filters, opened from Home (search, a country / job type / city, "View all").
- * Params: q, cat, cc (country), city, seg=workers. A country/city picked here only filters this list.
+ * Params: q, cat, cc (country), city. A country/city picked here only filters this list.
+ * Workers (people looking for work) have their own screen: /workers.
  */
 export default function Jobs() {
   useStatusBar('hero');
   const c = useTheme();
   const { t, tf } = useI18n();
-  const p = useLocalSearchParams<{ q?: string; cat?: string; cc?: string; city?: string; seg?: string }>();
+  const p = useLocalSearchParams<{ q?: string; cat?: string; cc?: string; city?: string }>();
   const jobs = useApp((s) => s.jobs);
   const syncing = useApp((s) => s.syncing);
   const myCountry = useApp((s) => s.country);
@@ -39,14 +39,25 @@ export default function Jobs() {
   const [q, setQ] = useState(p.q ?? '');
   const [cat, setCat] = useState<Category | null>((p.cat as Category) || null);
   const [elig, setElig] = useState<Eligibility | null>(null);
-  const [seg, setSeg] = useState<'jobs' | 'workers'>(p.seg === 'workers' ? 'workers' : 'jobs');
   const [age, setAge] = useState<string | null>('30'); // default: last 30 days
   const myCats = useApp((s) => s.alertCategories);
   const savedCount = useApp((s) => Object.keys(s.saved).length);
   // "My jobs" = the job types picked in onboarding; "All jobs" = everything
   const hasMine = myCats.length > 0 && myCats.length < ALL_CATEGORIES.length;
   const [scope, setScope] = useState<'mine' | 'all'>(hasMine && !p.q && !p.cat && !p.cc && !p.city ? 'mine' : 'all');
-  const [workers, setWorkers] = useState<Seeker[] | null>(null);
+  const [picker, setPicker] = useState(false);
+  // a new search / pick from Home always shows that search (never a leftover filter or screen)
+  useEffect(() => {
+    setQ(p.q ?? '');
+    setCat((p.cat as Category) || null);
+    if (p.cc) setCountry(p.cc as Country);
+    if (p.city) setCity(p.city);
+    if (p.q || p.cat || p.cc || p.city) setScope('all');
+  }, [p.q, p.cat, p.cc, p.city]);
+  // "My job types": ask for the user's field first when it was never chosen
+  // My job types = only the user's field, so a typed search / picked type is cleared
+  const useMine = () => { setQ(''); setCat(null); setScope('mine'); };
+  const showMine = () => (hasMine ? useMine() : setPicker(true));
   const net = useNetworkState();
   const offline = net.isConnected === false;
 
@@ -62,18 +73,10 @@ export default function Jobs() {
   }, [jobs, q, cat, elig, country, city, age, scope, hasMine, myCats]);
   const newCount = useMemo(() => list.filter((j) => isNew(j)).length, [list]);
 
-  const loadWorkers = useCallback(() => {
-    if (!communityReady()) return setWorkers([]);
-    fetchSeekers(country).then(setWorkers).catch(() => setWorkers([]));
-  }, [country]);
-  useEffect(() => {
-    if (seg === 'workers') loadWorkers();
-  }, [seg, loadWorkers]);
-
   const filtered = !!(q || cat || elig || city || age !== '30');
   const header = (
     <View>
-      <Hero title={t(seg === 'workers' ? 'findWorkers' : 'segJobs')} subtitle={seg === 'jobs' ? `${list.length} ${t('liveJobs')} • ${newCount} ${t('newToday')}` : undefined}
+      <Hero title={t('segJobs')} subtitle={`${list.length} ${t('liveJobs')} • ${newCount} ${t('newToday')}`}
         left={(
           <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.savedBtn} accessibilityLabel={t('back')}>
             <Icon name="arrow-left" size={22} color="#fff" />
@@ -100,30 +103,22 @@ export default function Jobs() {
         </View>
       </Hero>
 
-      <View style={[styles.seg, { backgroundColor: c.cardAlt }]}>
-        {(['jobs', 'workers'] as const).map((k) => (
-          <Tap key={k} onPress={() => setSeg(k)} style={[styles.segBtn, seg === k && { backgroundColor: c.card }]}>
-            <Icon name={k === 'jobs' ? 'briefcase' : 'account-hard-hat'} size={18} color={seg === k ? c.primary : c.sub} />
-            <Text style={[styles.segText, tf(seg === k ? 'bold' : 'regular'), { color: seg === k ? c.primary : c.sub }]}>
-              {t(k === 'jobs' ? 'segJobs' : 'segWorkers')}
+      <View style={styles.scopeRow}>
+        {(['mine', 'all'] as const).map((k) => (
+          <Tap key={k} onPress={() => (k === 'mine' ? showMine() : setScope('all'))}
+            style={[styles.scopeBtn, { borderColor: scope === k ? c.primary : c.border, backgroundColor: scope === k ? c.primarySoft : c.card }]}>
+            <Text style={[tf(scope === k ? 'bold' : 'regular'), { color: scope === k ? c.primary : c.sub, fontSize: 13.5 }]}>
+              {t(k === 'mine' ? 'myJobTypes' : 'allJobs')}
             </Text>
           </Tap>
         ))}
+        {hasMine && (
+          <Tap onPress={() => setPicker(true)} style={[styles.edit, { borderColor: c.border, backgroundColor: c.card }]} accessibilityLabel={t('pickYourField')}>
+            <Icon name="pencil" size={18} color={c.blue} />
+          </Tap>
+        )}
       </View>
-
-      {seg === 'jobs' && hasMine && (
-        <View style={styles.scopeRow}>
-          {(['mine', 'all'] as const).map((k) => (
-            <Tap key={k} onPress={() => setScope(k)}
-              style={[styles.scopeBtn, { borderColor: scope === k ? c.primary : c.border, backgroundColor: scope === k ? c.primarySoft : c.card }]}>
-              <Text style={[tf(scope === k ? 'bold' : 'regular'), { color: scope === k ? c.primary : c.sub, fontSize: 13.5 }]}>
-                {t(k === 'mine' ? 'myJobTypes' : 'allJobs')}
-              </Text>
-            </Tap>
-          ))}
-        </View>
-      )}
-      {seg === 'jobs' && (
+      {(
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
           {country && (
             <Dropdown label={t('city')} icon="map-marker" value={city} allLabel={t('allCities')} searchable
@@ -149,16 +144,10 @@ export default function Jobs() {
           <Text style={[styles.noteText, tf(), { color: c.text }]}>{t('offline')}</Text>
         </View>
       )}
-      {country === 'bh' && seg === 'jobs' && (
+      {country === 'bh' && (
         <View style={[styles.note, { backgroundColor: c.primarySoft }]}>
           <Icon name="information" size={18} color={c.primary} />
           <Text style={[styles.noteText, tf(), { color: c.text }]}>{t('bahrainNote')}</Text>
-        </View>
-      )}
-      {seg === 'workers' && (
-        <View style={[styles.note, { backgroundColor: c.dangerSoft }]}>
-          <Icon name="shield-alert" size={18} color={c.danger} />
-          <Text style={[styles.noteText, tf(), { color: c.text }]}>{t('workersHint')}</Text>
         </View>
       )}
     </View>
@@ -166,8 +155,7 @@ export default function Jobs() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      {seg === 'jobs' ? (
-        <JobList
+      <JobList
           jobs={list}
           header={header}
           loading={syncing && !jobs.length}
@@ -183,18 +171,7 @@ export default function Jobs() {
               )} />
           ) : <EmptyState icon="briefcase-search-outline" title={t('noJobs')} hint={t('noJobsHint')} />}
         />
-      ) : (
-        <FlatList
-          data={workers ?? []}
-          keyExtractor={(w) => w.id}
-          renderItem={({ item }) => <WorkerCard seeker={item} onBlocked={loadWorkers} />}
-          ListHeaderComponent={header}
-          ListEmptyComponent={workers ? <EmptyState icon="account-search" title={t('noWorkers')} hint={t('noWorkersHint')} /> : null}
-          contentContainerStyle={{ paddingBottom: 24 }}
-          initialNumToRender={8}
-          windowSize={9}
-        />
-      )}
+      <JobTypePicker visible={picker} onClose={() => setPicker(false)} onSaved={() => { setPicker(false); useMine(); }} />
       <BottomBanner />
     </View>
   );
@@ -203,16 +180,14 @@ export default function Jobs() {
 const styles = StyleSheet.create({
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, borderRadius: 14, paddingHorizontal: 12, marginTop: 14 },
   input: { flex: 1, fontFamily: font.regular, fontSize: 15 },
-  seg: { flexDirection: 'row', margin: 16, marginBottom: 6, borderRadius: 14, padding: 4 },
-  segBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, borderRadius: 11 },
-  segText: { fontSize: 14.5 },
   filters: { gap: 8, paddingHorizontal: 16, paddingVertical: 10, alignItems: 'center' },
   allBtn: { marginTop: 16, paddingHorizontal: 22, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   heroRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   savedBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.16)' },
   badge: { position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   badgeText: { fontFamily: font.semi, fontSize: 10, color: '#1A1300' },
-  scopeRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 6 },
+  scopeRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 14 },
+  edit: { width: 44, height: 40, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   scopeBtn: { flex: 1, height: 40, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   clear: { paddingHorizontal: 8, height: 38, justifyContent: 'center' },
   note: { flexDirection: 'row', gap: 8, alignItems: 'center', marginHorizontal: 16, marginBottom: 10, padding: 12, borderRadius: 12 },

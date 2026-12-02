@@ -65,5 +65,21 @@
 "neverMissTitle": "لا تفوّت أي وظيفة جديدة",
 "neverMissHint": "اسمح بالإشعارات وسنخبرك فور نشر وظيفة تناسبك.",
 "allow": "السماح",
-"notNow": "ليس الآن"
+"notNow": "ليس الآن",
+"change": "تغيير",
+"cvDownload": "تنزيل PDF",
+"cvPickTemplate": "اختر تصميم السيرة الذاتية",
+"cvPickTemplateHint": "اختر تصميماً أولاً. يمكنك تغييره في أي وقت.",
+"cvSaved": "تم حفظ السيرة الذاتية PDF في المجلد الذي اخترته.",
+"cvTemplate": "التصميم",
+"cvUseTemplate": "استخدم هذا التصميم",
+"cvTpl.modern": "حديث",
+"cvTpl.classic": "كلاسيكي",
+"cvTpl.sidebar": "شريط ملون",
+"cvTpl.simple": "بسيط",
+"pickYourField": "ما هو مجال عملك؟",
+"pickYourFieldHint": "اختر العمل الذي تقوم به. ستظهر هذه الوظائف في «أنواع عملي» وتصلك الجديدة كتنبيهات.",
+"postYourself": "انشر نفسك - أحتاج إلى عمل",
+"postYourselfHint": "يظهر اسمك وعملك ورقم واتساب هنا ليتصل بك أصحاب العمل. مجاناً.",
+"showMyJobs": "اعرض وظائفي"
 }
