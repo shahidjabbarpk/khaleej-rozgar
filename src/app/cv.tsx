@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Field } from '@/components/community';
 import { confirmAction, Icon, Tap, useStatusBar } from '@/components/ui';
@@ -65,7 +65,7 @@ export default function CvBuilder() {
     setBusy(kind);
     try {
       if (kind === 'download') {
-        if (await downloadCv(cv)) setDone(true);
+        if (await downloadCv(cv)) { setDone(true); Alert.alert(t('cvSaved')); }
       } else {
         await exportCv(cv);
       }

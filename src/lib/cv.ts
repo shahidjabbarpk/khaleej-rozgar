@@ -173,7 +173,8 @@ export async function downloadCv(d: CvData): Promise<boolean> {
   const { uri } = await Print.printToFileAsync({ html, base64: false });
   if (Platform.OS === 'android') {
     let dir: Directory;
-    try { dir = await Directory.pickDirectoryAsync(); } catch { return false; }
+    // open the picker in Documents (Android does not let apps use the Download root itself)
+    try { dir = await Directory.pickDirectoryAsync('content://com.android.externalstorage.documents/document/primary%3ADocuments'); } catch { return false; }
     const target = dir.createFile(fileName(d), 'application/pdf');
     target.write(new Uint8Array(await new File(uri).arrayBuffer()));
     return true;
