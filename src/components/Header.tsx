@@ -9,9 +9,10 @@ import { useTheme } from '@/lib/theme';
 import { refreshJobs } from '@/lib/feed';
 import { syncTopics } from '@/lib/push';
 import { Dropdown } from './Dropdown';
+import type { Country } from '@/lib/types';
 
 /** Gradient header used by the tab screens. */
-export function Hero({ title, subtitle, right, children }: { title: string; subtitle?: string; right?: ReactNode; children?: ReactNode }) {
+export function Hero({ title, subtitle, left, right, children }: { title: string; subtitle?: string; left?: ReactNode; right?: ReactNode; children?: ReactNode }) {
   const c = useTheme();
   const { tf } = useI18n();
   const insets = useSafeAreaInsets();
@@ -19,6 +20,7 @@ export function Hero({ title, subtitle, right, children }: { title: string; subt
     <LinearGradient colors={[c.heroA, c.heroB]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
       style={[styles.hero, { paddingTop: insets.top + 10 }]}>
       <View style={styles.row}>
+        {left}
         <View style={{ flex: 1 }}>
           <Text style={[styles.title, tf('bold')]} numberOfLines={2}>{title}</Text>
           {!!subtitle && <Text style={[styles.sub, tf()]} numberOfLines={2}>{subtitle}</Text>}
@@ -30,11 +32,17 @@ export function Hero({ title, subtitle, right, children }: { title: string; subt
   );
 }
 
-/** Country picker shown as a flag button in the header (also changes the alert topics). */
-export function CountryButton() {
+/**
+ * Country picker shown as a flag button in a header. Without value/onChange it changes the user's own
+ * country (and so the alert topics); with them it only drives that screen (e.g. the job list filter).
+ */
+export function CountryButton({ value, onChange, light = true }: {
+  value?: Country | null; onChange?: (v: Country | null) => void; light?: boolean;
+} = {}) {
   const { t, lang } = useI18n();
-  const country = useApp((s) => s.country);
+  const mine = useApp((s) => s.country);
   const set = useApp((s) => s.set);
+  const country = onChange ? (value ?? null) : mine;
   return (
     <Dropdown
       label={t('country')}
@@ -43,11 +51,12 @@ export function CountryButton() {
       allLabel={`🌍 ${t('allGulf')}`}
       options={COUNTRIES.map((cc) => ({ value: cc, label: `${COUNTRY_META[cc].flag}  ${countryName(cc, lang)}` }))}
       onChange={(v) => {
-        set({ country: (v as typeof country) ?? null, city: null });
+        if (onChange) return onChange((v as Country) ?? null);
+        set({ country: (v as Country) ?? null, city: null });
         syncTopics().catch(() => {});
         refreshJobs().catch(() => {});
       }}
-      light
+      light={light}
     />
   );
 }

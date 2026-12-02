@@ -143,6 +143,8 @@ export default function RootLayout() {
         <Stack.Screen name="my-posts" />
         <Stack.Screen name="admin" />
         <Stack.Screen name="saved" />
+        <Stack.Screen name="jobs" />
+        <Stack.Screen name="browse" />
         <Stack.Screen name="cv" />
         <Stack.Screen name="info" />
         <Stack.Screen name="verify" />

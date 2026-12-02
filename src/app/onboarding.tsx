@@ -142,12 +142,13 @@ export default function Onboarding() {
         {step === 2 && (
           <>
             <View style={styles.bell}><Icon name="bell-ring" size={64} color="#fff" /></View>
-            <Text style={[styles.h1, tf('bold'), { textAlign: 'center' }]}>{t('alertsStepTitle')}</Text>
-            <Text style={[styles.p, tf(), { textAlign: 'center' }]}>{t('alertsStepHint')}</Text>
+            <Text style={[styles.h1, tf('bold'), { textAlign: 'center' }]}>{t('neverMissTitle')}</Text>
+            <Text style={[styles.p, tf(), { textAlign: 'center' }]}>{t('neverMissHint')}</Text>
             <View style={[styles.card, { backgroundColor: c.card }]}>
-              <PrimaryButton label={t('getAlerts')} icon="bell" onPress={() => finish(true)} busy={busy} />
-              <Tap onPress={() => finish(false)} style={{ alignSelf: 'center', padding: 12 }}>
-                <Text style={[tf(), { color: c.sub, fontSize: 14 }]}>{t('skip')}</Text>
+              {/* the one big, bold action; "Not now" stays small and quiet */}
+              <PrimaryButton label={t('allow')} icon="bell" color={c.accent} onPress={() => finish(true)} busy={busy} />
+              <Tap onPress={() => finish(false)} style={{ alignSelf: 'center', paddingVertical: 12, paddingHorizontal: 24 }}>
+                <Text style={[tf(), { color: c.faint, fontSize: 14.5 }]}>{t('notNow')}</Text>
               </Tap>
             </View>
           </>

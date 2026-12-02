@@ -379,6 +379,28 @@ export const en = {
   errorGeneric: 'Something went wrong. Check internet and try again.',
   loading: 'Loading…',
   retry: 'Try again',
+  // simple home (2026-12)
+  searchJobs: 'Search jobs',
+  searchBtn: 'Search',
+  browseJobs: 'Browse jobs',
+  byCountry: 'By country',
+  byCategory: 'By job type',
+  byCity: 'By city',
+  jobAlertCardTitle: 'Looking for a certain job?',
+  jobAlertCardHint: 'Pick your job types and we will tell you when a new job is posted.',
+  createJobAlert: 'Create job alert',
+  jobsByCountry: 'Jobs by country',
+  jobsByCategory: 'Jobs by job type',
+  jobsByCity: 'Jobs by city',
+  viewAll: 'View all',
+  jobsWord: 'jobs',
+  jobsIn: 'Jobs in {x}',
+  findWorkers: 'Find workers',
+  findWorkersHint: 'People in the Gulf looking for work - call or WhatsApp them.',
+  neverMissTitle: 'Never miss a new job',
+  neverMissHint: 'Allow notifications and we will tell you as soon as a job for you is posted.',
+  allow: 'Allow',
+  notNow: 'Not now',
 };
 
 export type Key = keyof typeof en;

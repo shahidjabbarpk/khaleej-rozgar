@@ -108,3 +108,6 @@ export function safeUrl(url: string): string {
     return url.replace(/ /g, '%20');
   }
 }
+
+/** Private + employer-posted jobs: what the Jobs side of the app lists (government jobs have their own tab). */
+export const listedJobs = (jobs: Job[]) => jobs.filter((j) => j.sector === 'private' || j.source === 'user');

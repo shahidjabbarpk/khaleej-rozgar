@@ -1,208 +1,210 @@
-import { useNetworkState } from 'expo-network';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Dropdown } from '@/components/Dropdown';
-import { CountryButton, Hero } from '@/components/Header';
-import { JobList } from '@/components/JobList';
-import { EmptyState, Icon, Tap, useStatusBar } from '@/components/ui';
-import { WorkerCard } from '@/components/WorkerCard';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CountryButton } from '@/components/Header';
+import { JobCard } from '@/components/JobCard';
+import { Icon, type IconName, Tap, useStatusBar } from '@/components/ui';
 import { BottomBanner } from '@/lib/ads';
-import { communityReady, fetchSeekers } from '@/lib/community';
 import { refreshJobs } from '@/lib/feed';
-import { isNew, jobAgeDays, MAX_JOB_AGE_DAYS, sortJobs } from '@/lib/format';
+import { listedJobs, sortJobs } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import { CITIES, jobInArea } from '@/lib/places';
+import { COUNTRIES, COUNTRY_META, countryName, jobInArea } from '@/lib/places';
 import { ALL_CATEGORIES, useApp } from '@/lib/store';
 import { CATEGORY_META, font, useTheme } from '@/lib/theme';
-import type { Category, Eligibility, Seeker } from '@/lib/types';
-import type { IconName } from '@/components/ui';
+import type { Country } from '@/lib/types';
 
-const ELIG: Eligibility[] = ['expats', 'visa', 'anyone', 'locals'];
-const AGES = ['1', '3', '7', '30'] as const; // posted within N days
-
-export default function Jobs() {
-  useStatusBar('hero');
+/**
+ * Simple home, made for people who are not used to apps: one search box, one big red Search button,
+ * three "browse" buttons, and short lists (by country, by job type, latest) - each tap opens the job list.
+ */
+export default function Home() {
+  useStatusBar('plain');
   const c = useTheme();
-  const { t, tf } = useI18n();
+  const { t, tf, lang } = useI18n();
+  const insets = useSafeAreaInsets();
   const jobs = useApp((s) => s.jobs);
   const syncing = useApp((s) => s.syncing);
   const country = useApp((s) => s.country);
   const city = useApp((s) => s.city);
-  const set = useApp((s) => s.set);
-  const [q, setQ] = useState('');
-  const [cat, setCat] = useState<Category | null>(null);
-  const [elig, setElig] = useState<Eligibility | null>(null);
-  const [seg, setSeg] = useState<'jobs' | 'workers'>('jobs');
-  const [age, setAge] = useState<string | null>('30'); // default: last 30 days
-  const myCats = useApp((s) => s.alertCategories);
   const savedCount = useApp((s) => Object.keys(s.saved).length);
-  // "My jobs" = the job types picked in onboarding; "All jobs" = everything
-  const hasMine = myCats.length > 0 && myCats.length < ALL_CATEGORIES.length;
-  const [scope, setScope] = useState<'mine' | 'all'>(hasMine ? 'mine' : 'all');
-  const [workers, setWorkers] = useState<Seeker[] | null>(null);
-  const net = useNetworkState();
-  const offline = net.isConnected === false;
+  const [q, setQ] = useState('');
 
-  const list = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return sortJobs(jobs.filter((j) => j.sector === 'private' || j.source === 'user'), 'newest').filter((j) =>
-      jobInArea(j, country, city)
-      && (!cat || j.category === cat)
-      && (cat || scope === 'all' || !hasMine || myCats.includes(j.category))
-      && jobAgeDays(j) <= (age ? Number(age) : MAX_JOB_AGE_DAYS)
-      && (!elig || j.eligibility === elig)
-      && (!s || `${j.title} ${j.organization} ${j.cities.join(' ')}`.toLowerCase().includes(s)));
-  }, [jobs, q, cat, elig, country, city, age, scope, hasMine, myCats]);
-  const newCount = useMemo(() => list.filter((j) => isNew(j)).length, [list]);
+  const listed = useMemo(() => listedJobs(jobs), [jobs]);
+  const byCountry = useMemo(() => {
+    const m = {} as Record<Country, number>;
+    for (const j of listed) m[j.country] = (m[j.country] ?? 0) + 1;
+    return m;
+  }, [listed]);
+  const mine = useMemo(() => listed.filter((j) => jobInArea(j, country, city)), [listed, country, city]);
+  const byCat = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const j of mine) m[j.category] = (m[j.category] ?? 0) + 1;
+    return ALL_CATEGORIES.filter((k) => m[k]).map((k) => ({ k, n: m[k]! })).sort((a, b) => b.n - a.n);
+  }, [mine]);
+  const latest = useMemo(() => sortJobs(mine, 'newest').slice(0, 5), [mine]);
 
-  const loadWorkers = useCallback(() => {
-    if (!communityReady()) return setWorkers([]);
-    fetchSeekers(country).then(setWorkers).catch(() => setWorkers([]));
-  }, [country]);
-  useEffect(() => {
-    if (seg === 'workers') loadWorkers();
-  }, [seg, loadWorkers]);
-
-  const filtered = !!(q || cat || elig || city || age !== '30');
-  const header = (
-    <View>
-      <Hero title={t('appName')} subtitle={`${list.length} ${t('liveJobs')} • ${newCount} ${t('newToday')}`} right={(
-        <View style={styles.heroRight}>
-          <Tap onPress={() => router.push('/saved')} style={styles.savedBtn} accessibilityLabel={t('savedJobs')}>
-            <Icon name={savedCount ? 'heart' : 'heart-outline'} size={22} color="#fff" />
-            {savedCount > 0 && (
-              <View style={[styles.badge, { backgroundColor: c.gold }]}>
-                <Text style={styles.badgeText}>{savedCount > 99 ? '99+' : savedCount}</Text>
-              </View>
-            )}
-          </Tap>
-          <CountryButton />
-        </View>
-      )}>
-        <View style={[styles.search, { backgroundColor: c.card }]}>
-          <Icon name="magnify" size={20} color={c.faint} />
-          <TextInput value={q} onChangeText={setQ} placeholder={t('searchPlaceholder')} placeholderTextColor={c.faint}
-            style={[styles.input, { color: c.text }]} returnKeyType="search" autoCorrect={false} />
-          {!!q && <Tap onPress={() => setQ('')}><Icon name="close-circle" size={18} color={c.faint} /></Tap>}
-        </View>
-      </Hero>
-
-      <View style={[styles.seg, { backgroundColor: c.cardAlt }]}>
-        {(['jobs', 'workers'] as const).map((k) => (
-          <Tap key={k} onPress={() => setSeg(k)} style={[styles.segBtn, seg === k && { backgroundColor: c.card }]}>
-            <Icon name={k === 'jobs' ? 'briefcase' : 'account-hard-hat'} size={18} color={seg === k ? c.primary : c.sub} />
-            <Text style={[styles.segText, tf(seg === k ? 'bold' : 'regular'), { color: seg === k ? c.primary : c.sub }]}>
-              {t(k === 'jobs' ? 'segJobs' : 'segWorkers')}
-            </Text>
-          </Tap>
-        ))}
-      </View>
-
-      {seg === 'jobs' && hasMine && (
-        <View style={styles.scopeRow}>
-          {(['mine', 'all'] as const).map((k) => (
-            <Tap key={k} onPress={() => setScope(k)}
-              style={[styles.scopeBtn, { borderColor: scope === k ? c.primary : c.border, backgroundColor: scope === k ? c.primarySoft : c.card }]}>
-              <Text style={[tf(scope === k ? 'bold' : 'regular'), { color: scope === k ? c.primary : c.sub, fontSize: 13.5 }]}>
-                {t(k === 'mine' ? 'myJobTypes' : 'allJobs')}
-              </Text>
-            </Tap>
-          ))}
-        </View>
-      )}
-      {seg === 'jobs' && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-          {country && (
-            <Dropdown label={t('city')} icon="map-marker" value={city} allLabel={t('allCities')} searchable
-              options={CITIES[country].map((x) => ({ value: x, label: x }))} onChange={(v) => set({ city: v })} />
-          )}
-          <Dropdown label={t('category')} icon="shape" value={cat} searchable
-            options={ALL_CATEGORIES.map((k) => ({ value: k, label: t(`cat.${k}`), icon: CATEGORY_META[k].icon as IconName }))}
-            onChange={(v) => setCat(v as Category | null)} />
-          <Dropdown label={t('postedWithin')} icon="calendar-clock" value={age} allLabel={t('ageAny')}
-            options={AGES.map((d) => ({ value: d, label: t(`age.${d}` as 'age.1') }))} onChange={setAge} />
-          <Dropdown label={t('whoCanApply')} icon="account-check" value={elig}
-            options={ELIG.map((k) => ({ value: k, label: t(`elig.${k}`) }))} onChange={(v) => setElig(v as Eligibility | null)} />
-          {filtered && (
-            <Tap onPress={() => { setQ(''); setCat(null); setElig(null); setAge('30'); set({ city: null }); }} style={styles.clear}>
-              <Text style={[tf(), { color: c.primary, fontSize: 13 }]}>{t('clearFilters')}</Text>
-            </Tap>
-          )}
-        </ScrollView>
-      )}
-      {offline && (
-        <View style={[styles.note, { backgroundColor: c.cardAlt }]}>
-          <Icon name="wifi-off" size={18} color={c.sub} />
-          <Text style={[styles.noteText, tf(), { color: c.text }]}>{t('offline')}</Text>
-        </View>
-      )}
-      {country === 'bh' && seg === 'jobs' && (
-        <View style={[styles.note, { backgroundColor: c.primarySoft }]}>
-          <Icon name="information" size={18} color={c.primary} />
-          <Text style={[styles.noteText, tf(), { color: c.text }]}>{t('bahrainNote')}</Text>
-        </View>
-      )}
-      {seg === 'workers' && (
-        <View style={[styles.note, { backgroundColor: c.dangerSoft }]}>
-          <Icon name="shield-alert" size={18} color={c.danger} />
-          <Text style={[styles.noteText, tf(), { color: c.text }]}>{t('workersHint')}</Text>
-        </View>
-      )}
-    </View>
-  );
+  const search = () => router.push({ pathname: '/jobs', params: q.trim() ? { q: q.trim() } : {} });
+  const countries = [...COUNTRIES].sort((a, b) => (b === country ? 1 : 0) - (a === country ? 1 : 0));
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      {seg === 'jobs' ? (
-        <JobList
-          jobs={list}
-          header={header}
-          loading={syncing && !jobs.length}
-          refreshing={syncing}
-          onRefresh={() => refreshJobs().catch(() => {})}
-          empty={scope === 'mine' && hasMine && !cat ? (
-            // nothing in the picked job types right now: say so and offer all jobs (never a dead end)
-            <EmptyState icon="briefcase-search-outline" title={t('noMyJobs')} hint={t('noMyJobsHint')}
-              action={(
-                <Tap onPress={() => setScope('all')} style={[styles.allBtn, { backgroundColor: c.primary }]}>
-                  <Text style={[tf('bold'), { color: '#fff', fontSize: 15 }]}>{t('seeAllJobs')}</Text>
-                </Tap>
-              )} />
-          ) : <EmptyState icon="briefcase-search-outline" title={t('noJobs')} hint={t('noJobsHint')} />}
-        />
-      ) : (
-        <FlatList
-          data={workers ?? []}
-          keyExtractor={(w) => w.id}
-          renderItem={({ item }) => <WorkerCard seeker={item} onBlocked={loadWorkers} />}
-          ListHeaderComponent={header}
-          ListEmptyComponent={workers ? <EmptyState icon="account-search" title={t('noWorkers')} hint={t('noWorkersHint')} /> : null}
-          contentContainerStyle={{ paddingBottom: 24 }}
-          initialNumToRender={8}
-          windowSize={9}
-        />
-      )}
+      <ScrollView contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={syncing} onRefresh={() => refreshJobs().catch(() => {})} colors={[c.primary]} />}>
+        <LinearGradient colors={[c.softA, c.softB, c.softC]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+          style={[styles.top, { paddingTop: insets.top + 10 }]}>
+          <View style={styles.row}>
+            <Text style={[styles.brand, tf('bold'), { color: c.primary }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{t('appName')}</Text>
+            <Tap onPress={() => router.push('/saved')} style={[styles.round, { backgroundColor: c.card }]} accessibilityLabel={t('savedJobs')}>
+              <Icon name={savedCount ? 'heart' : 'heart-outline'} size={21} color={savedCount ? c.accent : c.primary} />
+              {savedCount > 0 && (
+                <View style={[styles.badge, { backgroundColor: c.accent }]}>
+                  <Text style={styles.badgeText}>{savedCount > 99 ? '99+' : savedCount}</Text>
+                </View>
+              )}
+            </Tap>
+            <CountryButton light={false} />
+          </View>
+
+          <Text style={[styles.h2, tf('bold'), { color: c.primary }]}>{t('searchJobs')}</Text>
+          <View style={[styles.input, { backgroundColor: c.card }]}>
+            <TextInput value={q} onChangeText={setQ} onSubmitEditing={search} placeholder={t('searchPlaceholder')}
+              placeholderTextColor={c.faint} returnKeyType="search" autoCorrect={false}
+              style={[styles.inputText, { color: c.text }]} />
+            <Icon name="magnify" size={24} color={c.blue} />
+          </View>
+          <Tap onPress={search} style={[styles.searchBtn, { backgroundColor: c.accent }]} accessibilityLabel={t('searchBtn')}>
+            <Text style={[styles.searchText, tf('bold')]}>{t('searchBtn')}</Text>
+          </Tap>
+
+          <Text style={[styles.h2, tf('bold'), { color: c.primary, marginTop: 22 }]}>{t('browseJobs')}</Text>
+          <Tap onPress={() => router.push({ pathname: '/browse', params: { by: 'country' } })}
+            style={[styles.outline, { borderColor: c.blue, backgroundColor: c.card }]}>
+            <Text style={[styles.outlineText, tf('bold'), { color: c.blue }]}>{t('byCountry')}</Text>
+          </Tap>
+          <View style={styles.twoCol}>
+            <Tap onPress={() => router.push({ pathname: '/browse', params: { by: 'category' } })}
+              style={[styles.outline, styles.half, { borderColor: c.blue, backgroundColor: c.card }]}>
+              <Text style={[styles.outlineText, tf('bold'), { color: c.blue, textAlign: 'center' }]} numberOfLines={2}>{t('byCategory')}</Text>
+            </Tap>
+            <Tap onPress={() => router.push({ pathname: '/browse', params: { by: 'city' } })}
+              style={[styles.outline, styles.half, { borderColor: c.blue, backgroundColor: c.card }]}>
+              <Text style={[styles.outlineText, tf('bold'), { color: c.blue, textAlign: 'center' }]} numberOfLines={2}>{t('byCity')}</Text>
+            </Tap>
+          </View>
+        </LinearGradient>
+
+        {/* job alert card */}
+        <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.cardTitle, tf('bold'), { color: c.text }]}>{t('jobAlertCardTitle')}</Text>
+            <Text style={[styles.cardHint, tf(), { color: c.sub }]}>{t('jobAlertCardHint')}</Text>
+            <Tap onPress={() => router.navigate('/alerts')} style={{ alignSelf: 'flex-start', paddingVertical: 6 }}>
+              <Text style={[tf('bold'), { color: c.blue, fontSize: 15 }]}>{t('createJobAlert')}</Text>
+            </Tap>
+          </View>
+          <View style={[styles.cardIcon, { backgroundColor: c.blueSoft }]}>
+            <Icon name="bell-ring-outline" size={30} color={c.blue} />
+          </View>
+        </View>
+
+        {/* jobs by country */}
+        <SectionHead title={t('jobsByCountry')} action={t('viewAll')} onAction={() => router.push({ pathname: '/browse', params: { by: 'country' } })} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
+          {countries.map((cc) => (
+            <Tap key={cc} onPress={() => router.push({ pathname: '/jobs', params: { cc } })}
+              style={[styles.countryCard, { backgroundColor: c.card, borderColor: cc === country ? c.blue : c.border }]}>
+              <View style={[styles.flagTile, { backgroundColor: c.primarySoft }]}>
+                <Text style={styles.flag}>{COUNTRY_META[cc].flag}</Text>
+              </View>
+              <Text style={[styles.countryName, tf('bold'), { color: c.text }]} numberOfLines={1}>{countryName(cc, lang)}</Text>
+              <Text style={[styles.count, tf(), { color: c.sub }]}>{byCountry[cc] ?? 0} {t('jobsWord')}</Text>
+            </Tap>
+          ))}
+        </ScrollView>
+
+        {/* jobs by job type (in the user's country) */}
+        <SectionHead title={t('jobsByCategory')} action={t('viewAll')} onAction={() => router.push({ pathname: '/browse', params: { by: 'category' } })} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
+          {byCat.map(({ k, n }) => (
+            <Tap key={k} onPress={() => router.push({ pathname: '/jobs', params: { cat: k } })}
+              style={[styles.catCard, { backgroundColor: c.card, borderColor: c.border }]}>
+              <Icon name={CATEGORY_META[k].icon as IconName} size={24} color={CATEGORY_META[k].colors[0]} />
+              <Text style={[styles.catName, tf('bold'), { color: c.text }]} numberOfLines={2}>{t(`cat.${k}`)}</Text>
+              <Text style={[styles.count, tf(), { color: c.sub }]}>{n} {t('jobsWord')}</Text>
+            </Tap>
+          ))}
+        </ScrollView>
+
+        {/* latest jobs */}
+        <SectionHead title={t('latestJobs')} action={t('viewAll')} onAction={() => router.push('/jobs')} />
+        {latest.map((j) => <JobCard key={j.id} job={j} />)}
+        <Tap onPress={() => router.push('/jobs')} style={[styles.bigBtn, { backgroundColor: c.primary }]}>
+          <Text style={[tf('bold'), { color: '#fff', fontSize: 16 }]}>{t('seeAllJobs')}</Text>
+        </Tap>
+
+        {/* workers */}
+        <Tap onPress={() => router.push({ pathname: '/jobs', params: { seg: 'workers' } })}
+          style={[styles.card, { backgroundColor: c.card, borderColor: c.border, marginTop: 18 }]}>
+          <View style={[styles.cardIcon, { backgroundColor: c.primarySoft }]}>
+            <Icon name="account-hard-hat" size={28} color={c.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.cardTitle, tf('bold'), { color: c.text }]}>{t('findWorkers')}</Text>
+            <Text style={[styles.cardHint, tf(), { color: c.sub }]}>{t('findWorkersHint')}</Text>
+          </View>
+          <Icon name="chevron-right" size={24} color={c.blue} />
+        </Tap>
+      </ScrollView>
       <BottomBanner />
     </View>
   );
 }
 
+function SectionHead({ title, action, onAction }: { title: string; action: string; onAction: () => void }) {
+  const c = useTheme();
+  const { tf } = useI18n();
+  return (
+    <View style={styles.sectionHead}>
+      <Text style={[styles.sectionTitle, tf('bold'), { color: c.text }]}>{title}</Text>
+      <Tap onPress={onAction} style={{ paddingVertical: 6, paddingHorizontal: 4 }}>
+        <Text style={[tf('bold'), { color: c.blue, fontSize: 14.5 }]}>{action}</Text>
+      </Tap>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, borderRadius: 14, paddingHorizontal: 12, marginTop: 14 },
-  input: { flex: 1, fontFamily: font.regular, fontSize: 15 },
-  seg: { flexDirection: 'row', margin: 16, marginBottom: 6, borderRadius: 14, padding: 4 },
-  segBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, borderRadius: 11 },
-  segText: { fontSize: 14.5 },
-  filters: { gap: 8, paddingHorizontal: 16, paddingVertical: 10, alignItems: 'center' },
-  allBtn: { marginTop: 16, paddingHorizontal: 22, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  heroRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  savedBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.16)' },
+  top: { paddingHorizontal: 16, paddingBottom: 22 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  brand: { flex: 1, fontSize: 24 },
+  round: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  badgeText: { fontFamily: font.semi, fontSize: 10, color: '#1A1300' },
-  scopeRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 6 },
-  scopeBtn: { flex: 1, height: 40, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  clear: { paddingHorizontal: 8, height: 38, justifyContent: 'center' },
-  note: { flexDirection: 'row', gap: 8, alignItems: 'center', marginHorizontal: 16, marginBottom: 10, padding: 12, borderRadius: 12 },
-  noteText: { flex: 1, fontSize: 13, lineHeight: 19 },
+  badgeText: { fontFamily: font.semi, fontSize: 10, color: '#fff' },
+  h2: { fontSize: 20, textAlign: 'center', marginTop: 18, marginBottom: 12 },
+  input: { flexDirection: 'row', alignItems: 'center', height: 54, borderRadius: 6, paddingHorizontal: 14, gap: 8 },
+  inputText: { flex: 1, fontFamily: font.regular, fontSize: 16 },
+  searchBtn: { height: 54, borderRadius: 6, alignItems: 'center', justifyContent: 'center', marginTop: 12,
+    shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 3 },
+  searchText: { color: '#fff', fontSize: 18, letterSpacing: 0.5 },
+  outline: { minHeight: 54, paddingVertical: 6, borderRadius: 8, borderWidth: 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  outlineText: { fontSize: 16.5 },
+  twoCol: { flexDirection: 'row', gap: 12, marginTop: 12 },
+  half: { flex: 1 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 16, marginTop: 16, padding: 16, borderRadius: 16, borderWidth: 1 },
+  cardTitle: { fontSize: 17 },
+  cardHint: { fontSize: 14, lineHeight: 20, marginTop: 4 },
+  cardIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, marginTop: 24, marginBottom: 10 },
+  sectionTitle: { fontSize: 19 },
+  hList: { gap: 12, paddingHorizontal: 16 },
+  countryCard: { width: 132, borderRadius: 16, borderWidth: 1.5, padding: 10 },
+  flagTile: { height: 78, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  flag: { fontSize: 44 },
+  countryName: { fontSize: 15 },
+  count: { fontSize: 13, marginTop: 2 },
+  catCard: { width: 150, borderRadius: 16, borderWidth: 1, padding: 14, gap: 6 },
+  catName: { fontSize: 14.5, lineHeight: 20, minHeight: 40 },
+  bigBtn: { marginHorizontal: 16, marginTop: 4, height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });
