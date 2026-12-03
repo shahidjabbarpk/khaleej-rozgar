@@ -418,6 +418,13 @@ export const en = {
   postYourself: 'Post yourself - I need a job',
   postYourselfHint: 'Your name, work and WhatsApp are shown here so employers can call you. Free.',
   showMyJobs: 'Show my jobs',
+  tabSaved: 'Saved',
+  latestJobsHint: 'newest first, with filters',
+  newTodayHint: 'posted in the last 24 hours',
+  newJobsTitle: 'New jobs',
+  pickCityTitle: 'Which city?',
+  pickCityHint: 'You can change it any time.',
+  searchCity: 'Search city',
 };
 
 export type Key = keyof typeof en;

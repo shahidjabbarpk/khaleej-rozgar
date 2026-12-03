@@ -376,4 +376,11 @@ export const bn: Partial<Record<Key, string>> = {
   postYourself: 'নিজেকে পোস্ট করুন - আমার চাকরি দরকার',
   postYourselfHint: 'আপনার নাম, কাজ ও হোয়াটসঅ্যাপ এখানে দেখাবে যাতে নিয়োগকর্তা কল করতে পারে। বিনামূল্যে।',
   showMyJobs: 'আমার চাকরি দেখান',
+  tabSaved: 'সেভ করা',
+  latestJobsHint: 'নতুনগুলো আগে, ফিল্টারসহ',
+  newTodayHint: 'গত ২৪ ঘণ্টায় এসেছে',
+  newJobsTitle: 'নতুন চাকরি',
+  pickCityTitle: 'কোন শহর?',
+  pickCityHint: 'আপনি যেকোনো সময় বদলাতে পারবেন।',
+  searchCity: 'শহর খুঁজুন',
 };

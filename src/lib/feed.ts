@@ -39,6 +39,17 @@ async function fetchFeed(): Promise<Feed> {
 }
 
 let inflight: Promise<RefreshResult> | null = null;
+let lastStart = 0;
+
+/**
+ * Quiet background refresh (app start / back to the app): only when the last one is older than `minMinutes`.
+ * Never shows a spinner - the list just updates. The user's own pull-to-refresh calls refreshJobs().
+ */
+export function refreshIfOld(minMinutes = 30): void {
+  const last = Math.max(lastStart, Date.parse(useApp.getState().lastChecked ?? '') || 0);
+  if (Date.now() - last < minMinutes * 60000) return;
+  refreshJobs().catch(() => {});
+}
 
 /**
  * Hosted feed (built every hour) + employer posts (Firestore).
@@ -46,6 +57,7 @@ let inflight: Promise<RefreshResult> | null = null;
  * reports what it found to the Worker, which pushes it to every other user (see detect.ts).
  */
 export function refreshJobs(): Promise<RefreshResult> {
+  lastStart = Date.now();
   inflight ??= (async () => {
     const { jobs, ingest, country } = useApp.getState();
     useApp.getState().set({ syncing: true });

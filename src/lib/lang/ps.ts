@@ -376,4 +376,11 @@ export const ps: Partial<Record<Key, string>> = {
   postYourself: 'ځان پوسټ کړئ - ما ته دنده پکار ده',
   postYourselfHint: 'ستاسو نوم، کار او واټس اپ دلته ښکاري چې کارګمارونکي درته زنګ ووهي. وړیا.',
   showMyJobs: 'زما دندې وښایاست',
+  tabSaved: 'خوندي شوي',
+  latestJobsHint: 'نوي لومړی، د فلټرونو سره',
+  newTodayHint: 'په تېرو ۲۴ ساعتونو کې راغلې',
+  newJobsTitle: 'نوې دندې',
+  pickCityTitle: 'کوم ښار؟',
+  pickCityHint: 'تاسو یې هر وخت بدلولی شئ.',
+  searchCity: 'ښار ولټوئ',
 };

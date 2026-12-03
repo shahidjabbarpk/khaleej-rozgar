@@ -117,7 +117,7 @@ async function main() {
       try {
         await sendPush(sa, {
           topic, title, body, channel: list[0]!.sector === 'govt' ? 'govt-jobs' : 'new-jobs',
-          data: list.length === 1 ? { jobId: list[0]!.id } : { screen: '/' },
+          data: list.length === 1 ? { jobId: list[0]!.id } : { screen: '/', jobIds: list.slice(0, 40).map((j) => j.id).join(',') },
         });
         sent++;
         list.forEach((j) => pushed.add(j.id));

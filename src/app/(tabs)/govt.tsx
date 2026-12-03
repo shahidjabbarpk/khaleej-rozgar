@@ -20,6 +20,7 @@ export default function Govt() {
   const country = useApp((s) => s.country);
   const syncing = useApp((s) => s.syncing);
   const [q, setQ] = useState('');
+  const [pulling, setPulling] = useState(false); // background refreshes never show the spinner
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -70,8 +71,8 @@ export default function Govt() {
         header={header}
         footer={list.length ? portalCards : undefined}
         loading={syncing && !jobs.length}
-        refreshing={syncing}
-        onRefresh={() => refreshJobs().catch(() => {})}
+        refreshing={pulling}
+        onRefresh={() => { setPulling(true); refreshJobs().catch(() => {}).finally(() => setPulling(false)); }}
         empty={<EmptyState icon="bank-outline" title={t('noGovtJobs')} hint={t('noGovtJobsHint')} />}
       />
       <BottomBanner />

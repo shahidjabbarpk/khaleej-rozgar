@@ -95,5 +95,6 @@ export interface AlertItem {
   title: string;
   body: string;
   jobId?: string;
+  jobIds?: string[]; // "N new jobs" alert: tapping opens these
   at: number;
 }

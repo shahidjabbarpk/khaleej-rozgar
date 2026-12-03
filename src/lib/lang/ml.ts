@@ -376,4 +376,11 @@ export const ml: Partial<Record<Key, string>> = {
   postYourself: 'സ്വയം പോസ്റ്റ് ചെയ്യുക - എനിക്ക് ജോലി വേണം',
   postYourselfHint: 'നിങ്ങളുടെ പേര്, ജോലി, വാട്സ്ആപ്പ് ഇവിടെ കാണിക്കും, തൊഴിലുടമകൾക്ക് വിളിക്കാം. സൗജന്യം.',
   showMyJobs: 'എന്റെ ജോലികൾ കാണിക്കുക',
+  tabSaved: 'സേവ് ചെയ്തവ',
+  latestJobsHint: 'പുതിയവ ആദ്യം, ഫിൽട്ടറുകളോടെ',
+  newTodayHint: 'കഴിഞ്ഞ 24 മണിക്കൂറിൽ വന്നവ',
+  newJobsTitle: 'പുതിയ ജോലികൾ',
+  pickCityTitle: 'ഏത് നഗരം?',
+  pickCityHint: 'എപ്പോൾ വേണമെങ്കിലും മാറ്റാം.',
+  searchCity: 'നഗരം തിരയുക',
 };

@@ -13,14 +13,15 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { markOpenedFromNotification, startAds } from '@/lib/ads';
 import { startAppCheck } from '@/lib/appcheck';
 import { track } from '@/lib/analytics';
 import { registerBackgroundDetector } from '@/lib/background';
 import { isAdmin } from '@/lib/community';
-import { refreshJobs } from '@/lib/feed';
+import { refreshIfOld } from '@/lib/feed';
+import { guardDoublePush, idsFromData, openAlertTarget } from '@/lib/nav';
 import { deviceLang, isRtlLang, syncDirection } from '@/lib/i18n';
 import { setupNotifications } from '@/lib/notify';
 import { listenForegroundPushes, registerBackgroundPushHandler, syncTopics } from '@/lib/push';
@@ -29,6 +30,7 @@ import { useTheme } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 registerBackgroundPushHandler();
+guardDoublePush();
 
 let lastOpened = '';
 
@@ -44,6 +46,8 @@ function openFromData(data: Record<string, unknown> | undefined) {
   track('notification_open', { kind: jobId ? 'job' : 'other' });
   if (jobId) router.push(`/job/${jobId}`);
   else if (typeof data.screen === 'string' && data.screen !== '/') router.push(data.screen as never);
+  // "N new jobs" push: open exactly those jobs (before: it only opened Home, which looked like nothing happened)
+  else openAlertTarget({ jobIds: idsFromData(data.jobIds) });
 }
 
 function useNotificationTaps() {
@@ -108,7 +112,8 @@ export default function RootLayout() {
       if (!s.onboarded && s.launches === 0) s.set({ lang: deviceLang() });
       s.set({ launches: s.launches + 1 });
       setHydrated(true);
-      refreshJobs().catch(() => {});
+      // quiet: the saved list shows at once; never a spinner for this one
+      refreshIfOld(10);
       isAdmin().then((admin) => useApp.getState().set({ admin })).catch(() => {});
       if (Platform.OS === 'web') return;
       startAppCheck();
@@ -120,6 +125,12 @@ export default function RootLayout() {
         .then(() => registerBackgroundDetector())
         .catch(() => {});
     });
+  }, []);
+
+  // back to the app after a while: refresh quietly in the background (no loader in front of the user)
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') refreshIfOld(30); });
+    return () => sub.remove();
   }, []);
 
   const ready = loaded && hydrated;
@@ -142,7 +153,6 @@ export default function RootLayout() {
         <Stack.Screen name="post-seeker" />
         <Stack.Screen name="my-posts" />
         <Stack.Screen name="admin" />
-        <Stack.Screen name="saved" />
         <Stack.Screen name="jobs" />
         <Stack.Screen name="browse" />
         <Stack.Screen name="workers" />

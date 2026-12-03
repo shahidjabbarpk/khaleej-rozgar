@@ -1,4 +1,4 @@
-import { useFocusEffect, router } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { AppState, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SwitchRow } from '@/components/SwitchRow';
@@ -7,6 +7,7 @@ import { EmptyState, Icon, type IconName, SectionTitle, Tap, useStatusBar } from
 import { BottomBanner } from '@/lib/ads';
 import { track } from '@/lib/analytics';
 import { useI18n } from '@/lib/i18n';
+import { openAlertTarget } from '@/lib/nav';
 import { notificationsAllowed, setupNotifications } from '@/lib/notify';
 import { syncTopics } from '@/lib/push';
 import { ALL_CATEGORIES, useApp } from '@/lib/store';
@@ -74,7 +75,7 @@ export default function Alerts() {
 
         <SectionTitle title={t('recentAlerts')} />
         {history.length ? history.slice(0, 40).map((a) => (
-          <Tap key={a.id} onPress={() => a.jobId && router.push(`/job/${a.jobId}`)}
+          <Tap key={a.id} onPress={() => openAlertTarget(a)}
             style={[styles.item, { backgroundColor: c.card, borderColor: c.border }]}>
             <View style={[styles.dot, { backgroundColor: c.primarySoft }]}><Icon name="briefcase" size={18} color={c.primary} /></View>
             <View style={{ flex: 1 }}>

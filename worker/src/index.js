@@ -213,7 +213,7 @@ async function pushJobs(env, jobs) {
         message: {
           topic,
           notification: { title, body },
-          data: one ? { jobId: j.id } : { screen: '/' },
+          data: one ? { jobId: j.id } : { screen: '/', jobIds: list.slice(0, 40).map((x) => x.id).join(',') },
           android: { priority: 'high', ttl: '86400s', notification: { channel_id: j.sector === 'govt' ? 'govt-jobs' : 'new-jobs', color: '#0B6E4F', tag: one ? j.id : topic } },
         },
       }),

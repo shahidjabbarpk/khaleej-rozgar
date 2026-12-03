@@ -376,4 +376,11 @@ export const ar: Partial<Record<Key, string>> = {
   postYourself: 'انشر نفسك - أحتاج إلى عمل',
   postYourselfHint: 'يظهر اسمك وعملك ورقم واتساب هنا ليتصل بك أصحاب العمل. مجاناً.',
   showMyJobs: 'اعرض وظائفي',
+  tabSaved: 'المحفوظة',
+  latestJobsHint: 'الأحدث أولاً، مع الفلاتر',
+  newTodayHint: 'نُشرت خلال آخر 24 ساعة',
+  newJobsTitle: 'وظائف جديدة',
+  pickCityTitle: 'أي مدينة؟',
+  pickCityHint: 'يمكنك تغييرها في أي وقت.',
+  searchCity: 'ابحث عن مدينة',
 };

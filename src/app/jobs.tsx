@@ -6,10 +6,11 @@ import { CountryButton, Hero } from '@/components/Header';
 import { JobList } from '@/components/JobList';
 import { JobTypePicker } from '@/components/JobTypePicker';
 import { EmptyState, Icon, Tap, useStatusBar } from '@/components/ui';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { BottomBanner } from '@/lib/ads';
 import { refreshJobs } from '@/lib/feed';
-import { isNew, jobAgeDays, MAX_JOB_AGE_DAYS, sortJobs } from '@/lib/format';
+import { isNew, jobAgeDays, MAX_JOB_AGE_DAYS, newestListed, sortJobs } from '@/lib/format';
+import { goBack, useAfterTransition, useBackToHome } from '@/lib/nav';
 import { useI18n } from '@/lib/i18n';
 import { CITIES, jobInArea } from '@/lib/places';
 import { ALL_CATEGORIES, useApp } from '@/lib/store';
@@ -22,16 +23,23 @@ const AGES = ['1', '3', '7', '30'] as const; // posted within N days
 
 /**
  * The full job list with filters, opened from Home (search, a country / job type / city, "View all").
- * Params: q, cat, cc (country), city. A country/city picked here only filters this list.
+ * Params: q, cat, cc (country), city, age (days), ids (an "N new jobs" alert: just those jobs).
+ * A country/city picked here only filters this list. The list renders after the page has slid in
+ * (skeleton first), so opening the page never freezes the phone.
  * Workers (people looking for work) have their own screen: /workers.
  */
 export default function Jobs() {
   useStatusBar('hero');
   const c = useTheme();
   const { t, tf } = useI18n();
-  const p = useLocalSearchParams<{ q?: string; cat?: string; cc?: string; city?: string }>();
+  const p = useLocalSearchParams<{ q?: string; cat?: string; cc?: string; city?: string; age?: string; ids?: string }>();
+  useBackToHome();
+  const ready = useAfterTransition();
   const jobs = useApp((s) => s.jobs);
   const syncing = useApp((s) => s.syncing);
+  const [pulling, setPulling] = useState(false); // only the user's own pull shows the spinner
+  const onRefresh = () => { setPulling(true); refreshJobs().catch(() => {}).finally(() => setPulling(false)); };
+  const ids = useMemo(() => (p.ids ? new Set(p.ids.split(',')) : null), [p.ids]);
   const myCountry = useApp((s) => s.country);
   const myCity = useApp((s) => s.city);
   const [country, setCountry] = useState<Country | null>((p.cc as Country) || myCountry);
@@ -39,12 +47,11 @@ export default function Jobs() {
   const [q, setQ] = useState(p.q ?? '');
   const [cat, setCat] = useState<Category | null>((p.cat as Category) || null);
   const [elig, setElig] = useState<Eligibility | null>(null);
-  const [age, setAge] = useState<string | null>('30'); // default: last 30 days
+  const [age, setAge] = useState<string | null>(p.age ?? '30'); // default: last 30 days
   const myCats = useApp((s) => s.alertCategories);
-  const savedCount = useApp((s) => Object.keys(s.saved).length);
   // "My jobs" = the job types picked in onboarding; "All jobs" = everything
   const hasMine = myCats.length > 0 && myCats.length < ALL_CATEGORIES.length;
-  const [scope, setScope] = useState<'mine' | 'all'>(hasMine && !p.q && !p.cat && !p.cc && !p.city ? 'mine' : 'all');
+  const [scope, setScope] = useState<'mine' | 'all'>(hasMine && !p.q && !p.cat && !p.cc && !p.city && !p.age ? 'mine' : 'all');
   const [picker, setPicker] = useState(false);
   // a new search / pick from Home always shows that search (never a leftover filter or screen)
   useEffect(() => {
@@ -52,8 +59,9 @@ export default function Jobs() {
     setCat((p.cat as Category) || null);
     if (p.cc) setCountry(p.cc as Country);
     if (p.city) setCity(p.city);
-    if (p.q || p.cat || p.cc || p.city) setScope('all');
-  }, [p.q, p.cat, p.cc, p.city]);
+    if (p.age) setAge(p.age);
+    if (p.q || p.cat || p.cc || p.city || p.age) setScope('all');
+  }, [p.q, p.cat, p.cc, p.city, p.age]);
   // "My job types": ask for the user's field first when it was never chosen
   // My job types = only the user's field, so a typed search / picked type is cleared
   const useMine = () => { setQ(''); setCat(null); setScope('mine'); };
@@ -62,47 +70,38 @@ export default function Jobs() {
   const offline = net.isConnected === false;
 
   const list = useMemo(() => {
+    if (!ready) return [];
+    if (ids) return sortJobs(jobs.filter((j) => ids.has(j.id)), 'newest');
     const s = q.trim().toLowerCase();
-    return sortJobs(jobs.filter((j) => j.sector === 'private' || j.source === 'user'), 'newest').filter((j) =>
-      jobInArea(j, country, city)
+    return newestListed(jobs).filter((j) =>
+      jobInArea(j, country, city, true)
       && (!cat || j.category === cat)
       && (cat || scope === 'all' || !hasMine || myCats.includes(j.category))
       && jobAgeDays(j) <= (age ? Number(age) : MAX_JOB_AGE_DAYS)
       && (!elig || j.eligibility === elig)
       && (!s || `${j.title} ${j.organization} ${j.cities.join(' ')}`.toLowerCase().includes(s)));
-  }, [jobs, q, cat, elig, country, city, age, scope, hasMine, myCats]);
+  }, [ready, ids, jobs, q, cat, elig, country, city, age, scope, hasMine, myCats]);
   const newCount = useMemo(() => list.filter((j) => isNew(j)).length, [list]);
 
   const filtered = !!(q || cat || elig || city || age !== '30');
   const header = (
     <View>
-      <Hero title={t('segJobs')} subtitle={`${list.length} ${t('liveJobs')} • ${newCount} ${t('newToday')}`}
+      <Hero title={t(ids ? 'newJobsTitle' : 'segJobs')} subtitle={ready ? `${list.length} ${t('liveJobs')} • ${newCount} ${t('newToday')}` : ' '}
         left={(
-          <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.savedBtn} accessibilityLabel={t('back')}>
+          <Tap onPress={goBack} style={styles.savedBtn} accessibilityLabel={t('back')}>
             <Icon name="arrow-left" size={22} color="#fff" />
           </Tap>
         )}
-        right={(
-        <View style={styles.heroRight}>
-          <Tap onPress={() => router.push('/saved')} style={styles.savedBtn} accessibilityLabel={t('savedJobs')}>
-            <Icon name={savedCount ? 'heart' : 'heart-outline'} size={22} color="#fff" />
-            {savedCount > 0 && (
-              <View style={[styles.badge, { backgroundColor: c.gold }]}>
-                <Text style={styles.badgeText}>{savedCount > 99 ? '99+' : savedCount}</Text>
-              </View>
-            )}
-          </Tap>
-          <CountryButton value={country} onChange={(v) => { setCountry(v); setCity(null); }} />
-        </View>
-      )}>
-        <View style={[styles.search, { backgroundColor: c.card }]}>
+        right={ids ? undefined : <CountryButton value={country} onChange={(v) => { setCountry(v); setCity(null); }} />}>
+        {!ids && <View style={[styles.search, { backgroundColor: c.card }]}>
           <Icon name="magnify" size={20} color={c.faint} />
           <TextInput value={q} onChangeText={setQ} placeholder={t('searchPlaceholder')} placeholderTextColor={c.faint}
             style={[styles.input, { color: c.text }]} returnKeyType="search" autoCorrect={false} />
           {!!q && <Tap onPress={() => setQ('')}><Icon name="close-circle" size={18} color={c.faint} /></Tap>}
-        </View>
+        </View>}
       </Hero>
 
+      {!ids && <>
       <View style={styles.scopeRow}>
         {(['mine', 'all'] as const).map((k) => (
           <Tap key={k} onPress={() => (k === 'mine' ? showMine() : setScope('all'))}
@@ -138,6 +137,7 @@ export default function Jobs() {
           )}
         </ScrollView>
       )}
+      </>}
       {offline && (
         <View style={[styles.note, { backgroundColor: c.cardAlt }]}>
           <Icon name="wifi-off" size={18} color={c.sub} />
@@ -158,9 +158,9 @@ export default function Jobs() {
       <JobList
           jobs={list}
           header={header}
-          loading={syncing && !jobs.length}
-          refreshing={syncing}
-          onRefresh={() => refreshJobs().catch(() => {})}
+          loading={!ready || (syncing && !jobs.length)}
+          refreshing={pulling}
+          onRefresh={onRefresh}
           empty={scope === 'mine' && hasMine && !cat ? (
             // nothing in the picked job types right now: say so and offer all jobs (never a dead end)
             <EmptyState icon="briefcase-search-outline" title={t('noMyJobs')} hint={t('noMyJobsHint')}
@@ -182,10 +182,7 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontFamily: font.regular, fontSize: 15 },
   filters: { gap: 8, paddingHorizontal: 16, paddingVertical: 10, alignItems: 'center' },
   allBtn: { marginTop: 16, paddingHorizontal: 22, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  heroRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   savedBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.16)' },
-  badge: { position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  badgeText: { fontFamily: font.semi, fontSize: 10, color: '#1A1300' },
   scopeRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 14 },
   edit: { width: 44, height: 40, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   scopeBtn: { flex: 1, height: 40, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },

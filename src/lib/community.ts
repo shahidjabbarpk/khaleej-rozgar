@@ -82,14 +82,33 @@ export interface AuthUser { uid: string; guest: boolean; email: string | null; n
 const toAuthUser = (u: User | null): AuthUser | null =>
   u && { uid: u.uid, guest: u.isAnonymous, email: u.email, name: u.displayName };
 
+const authWatchers = new Set<(u: AuthUser | null) => void>();
+
 /** Calls back with the signed-in user (null while signed out); returns the unsubscribe. */
 export function watchAuth(cb: (u: AuthUser | null) => void): () => void {
+  authWatchers.add(cb);
+  let unsub = () => {};
   try {
-    return onAuthStateChanged(fb().auth, (u) => cb(toAuthUser(u)));
+    unsub = onAuthStateChanged(fb().auth, (u) => cb(toAuthUser(u)));
   } catch {
     cb(null);
-    return () => {};
   }
+  return () => {
+    authWatchers.delete(cb);
+    unsub();
+  };
+}
+
+/**
+ * Linking Google / email onto the guest account keeps the SAME uid, so Firebase's onAuthStateChanged does
+ * not fire: the screen kept showing the login card ("stuck after Continue") until the app restarted.
+ * After every login we reload the user and tell all screens ourselves.
+ */
+async function announceLogin() {
+  const u = fb().auth.currentUser;
+  await u?.reload().catch(() => {});
+  const now = toAuthUser(fb().auth.currentUser);
+  authWatchers.forEach((cb) => cb(now));
 }
 
 /** A guest's posts stay theirs: link the new login onto the anonymous account when possible. */
@@ -99,6 +118,7 @@ async function linkOrSignIn(cred: AuthCredential) {
   if (cur?.isAnonymous) {
     try {
       await linkWithCredential(cur, cred);
+      await announceLogin();
       return;
     } catch (e: any) {
       // that Google account already has a Khaleej Rozgar account: just sign into it
@@ -106,6 +126,7 @@ async function linkOrSignIn(cred: AuthCredential) {
     }
   }
   await signInWithCredential(auth, cred);
+  await announceLogin();
 }
 
 export async function signUpEmail(email: string, password: string) {
@@ -113,10 +134,12 @@ export async function signUpEmail(email: string, password: string) {
   const cur = fb().auth.currentUser;
   if (cur?.isAnonymous) await linkWithCredential(cur, EmailAuthProvider.credential(email.trim(), password));
   else await createUserWithEmailAndPassword(fb().auth, email.trim(), password);
+  await announceLogin();
 }
 
 export async function signInEmail(email: string, password: string) {
   await signInWithEmailAndPassword(fb().auth, email.trim(), password);
+  await announceLogin();
 }
 
 /** False when the user closed the Google account picker. */

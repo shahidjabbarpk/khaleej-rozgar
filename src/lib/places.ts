@@ -40,9 +40,14 @@ export function countryName(c: Country, lang: string): string {
 }
 
 /** null country/city = everywhere. Country-wide jobs (no city) match any city. */
-export function jobInArea(job: Job, country: Country | null, city: string | null): boolean {
+/**
+ * `strict` (job lists): a picked city shows only jobs that name that city. Not strict (alerts): a job with
+ * no city still counts, so nobody misses it.
+ */
+export function jobInArea(job: Job, country: Country | null, city: string | null, strict = false): boolean {
   if (country && job.country !== country) return false;
-  if (!city || !job.cities.length) return true;
+  if (!city) return true;
+  if (!job.cities.length) return !strict;
   return job.cities.some((c) => c.toLowerCase() === city.toLowerCase());
 }
 

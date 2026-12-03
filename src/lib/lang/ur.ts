@@ -376,4 +376,11 @@ export const ur: Partial<Record<Key, string>> = {
   postYourself: 'خود کو پوسٹ کریں - مجھے نوکری چاہیے',
   postYourselfHint: 'آپ کا نام، کام اور واٹس ایپ یہاں دکھے گا تاکہ کام دینے والے آپ کو کال کریں۔ مفت۔',
   showMyJobs: 'میری نوکریاں دکھائیں',
+  tabSaved: 'محفوظ',
+  latestJobsHint: 'نئی پہلے، فلٹرز کے ساتھ',
+  newTodayHint: 'پچھلے 24 گھنٹوں میں آئیں',
+  newJobsTitle: 'نئی نوکریاں',
+  pickCityTitle: 'کون سا شہر؟',
+  pickCityHint: 'آپ اسے کبھی بھی بدل سکتے ہیں۔',
+  searchCity: 'شہر تلاش کریں',
 };

@@ -1,0 +1,27 @@
+// Visual check of the v1.0.5 changes: onboarding (city step + back), simple home, Saved tab, jobs ?age=1, browse.
+import { chromium } from 'playwright-core';
+const BASE = 'http://localhost:8092';
+const out = process.argv[2] || '.';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const ctx = await b.newContext({ viewport: { width: 360, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const page = await ctx.newPage();
+page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 300)));
+const snap = (n) => page.screenshot({ path: `${out}/k5-${n}.png` });
+const t0 = Date.now();
+await page.goto(BASE + '/', { waitUntil: 'load' }); await page.waitForTimeout(7000);
+await snap('1-onb0');
+await page.getByText('UAE (Dubai)', { exact: true }).click(); await page.waitForTimeout(400);
+await page.getByText('Continue', { exact: true }).click(); await page.waitForTimeout(800); await snap('2-onb-city');
+await page.getByText('Sharjah', { exact: true }).click(); await page.waitForTimeout(300); await snap('3-onb-city-picked');
+await page.getByText('Continue', { exact: true }).click(); await page.waitForTimeout(800); await snap('4-onb-types');
+await page.getByLabel('Back').first().click(); await page.waitForTimeout(600); await snap('5-onb-back-to-city');
+await page.getByText('Continue', { exact: true }).click(); await page.waitForTimeout(600);
+await page.getByText('Driver', { exact: true }).click(); await page.waitForTimeout(200);
+await page.getByText('Continue', { exact: true }).click(); await page.waitForTimeout(3000); await snap('6-home');
+await page.getByText('New today', { exact: true }).click(); await page.waitForTimeout(150); await snap('7-jobs-skeleton');
+await page.waitForTimeout(2500); await snap('8-jobs-new');
+await page.goto(BASE + '/saved', { waitUntil: 'load' }); await page.waitForTimeout(3000); await snap('9-saved-tab');
+await page.goto(BASE + '/browse?by=city', { waitUntil: 'load' }); await page.waitForTimeout(3000); await snap('10-browse-city');
+await page.goto(BASE + '/jobs?ids=x1,x2', { waitUntil: 'load' }); await page.waitForTimeout(3000); await snap('11-jobs-ids');
+console.log('ok', Date.now() - t0, 'ms');
+await b.close();

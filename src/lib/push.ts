@@ -6,6 +6,7 @@
 import { getMessaging, onMessage, setBackgroundMessageHandler, subscribeToTopic, unsubscribeFromTopic } from '@react-native-firebase/messaging';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { idsFromData } from './nav';
 import { useApp, waitForHydration } from './store';
 import { topicsFor } from './topics';
 
@@ -51,7 +52,7 @@ export function registerBackgroundPushHandler() {
       if (!title) return;
       await waitForHydration();
       const jobId = typeof msg.data?.jobId === 'string' ? msg.data.jobId : undefined;
-      useApp.getState().addAlert({ id: msg.messageId ?? `${Date.now()}`, title, body: msg.notification?.body ?? '', jobId, at: Date.now() });
+      useApp.getState().addAlert({ id: msg.messageId ?? `${Date.now()}`, title, body: msg.notification?.body ?? '', jobId, jobIds: idsFromData(msg.data?.jobIds), at: Date.now() });
     });
   } catch {}
 }
@@ -64,7 +65,7 @@ export function listenForegroundPushes(): () => void {
     const body = msg.notification?.body ?? '';
     if (!title) return;
     const jobId = typeof msg.data?.jobId === 'string' ? msg.data.jobId : undefined;
-    useApp.getState().addAlert({ id: msg.messageId ?? `${Date.now()}`, title, body, jobId, at: Date.now() });
+    useApp.getState().addAlert({ id: msg.messageId ?? `${Date.now()}`, title, body, jobId, jobIds: idsFromData(msg.data?.jobIds), at: Date.now() });
     await Notifications.scheduleNotificationAsync({
       content: { title, body, data: msg.data ?? {} },
       trigger: Platform.OS === 'android' ? { channelId: msg.notification?.android?.channelId ?? 'new-jobs' } : null,

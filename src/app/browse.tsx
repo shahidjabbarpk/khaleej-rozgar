@@ -4,7 +4,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon, type IconName, Tap, useStatusBar } from '@/components/ui';
 import { BottomBanner } from '@/lib/ads';
-import { listedJobs } from '@/lib/format';
+import { newestListed } from '@/lib/format';
+import { useAfterTransition } from '@/lib/nav';
 import { useI18n } from '@/lib/i18n';
 import { CITIES, COUNTRIES, COUNTRY_META, countryName, jobInArea } from '@/lib/places';
 import { ALL_CATEGORIES, useApp } from '@/lib/store';
@@ -21,7 +22,8 @@ export default function Browse() {
   const { by } = useLocalSearchParams<{ by?: string }>();
   const jobs = useApp((s) => s.jobs);
   const myCountry = useApp((s) => s.country);
-  const listed = useMemo(() => listedJobs(jobs), [jobs]);
+  const ready = useAfterTransition();
+  const listed = useMemo(() => (ready ? newestListed(jobs) : []), [jobs, ready]);
   const kind = by === 'category' || by === 'city' ? by : 'country';
   const title = t(kind === 'category' ? 'jobsByCategory' : kind === 'city' ? 'jobsByCity' : 'jobsByCountry');
 
@@ -56,7 +58,8 @@ export default function Browse() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <ScreenHeader title={title} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 28, gap: 14 }}>
-        {groups.map((g, i) => (
+        {!ready && [0, 1, 2, 3, 4].map((i) => <View key={i} style={[styles.skel, { backgroundColor: c.card, borderColor: c.border }]} />)}
+        {ready && groups.map((g, i) => (
           <View key={g.title ?? i} style={[styles.group, { backgroundColor: c.card, borderColor: c.border }]}>
             {!!g.title && <Text style={[styles.groupTitle, tf('bold'), { color: c.text }]}>{g.title}</Text>}
             {g.rows.map((r, idx) => (
@@ -84,4 +87,5 @@ const styles = StyleSheet.create({
   flag: { fontSize: 24 },
   label: { flex: 1, fontSize: 16 },
   count: { fontSize: 14 },
+  skel: { height: 58, borderRadius: 14, borderWidth: 1, opacity: 0.7 },
 });

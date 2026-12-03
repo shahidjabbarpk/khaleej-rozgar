@@ -376,4 +376,11 @@ export const ta: Partial<Record<Key, string>> = {
   postYourself: 'உங்களைப் பதிவிடுங்கள் - எனக்கு வேலை வேண்டும்',
   postYourselfHint: 'உங்கள் பெயர், வேலை, வாட்ஸ்அப் இங்கே காட்டப்படும், முதலாளிகள் அழைக்கலாம். இலவசம்.',
   showMyJobs: 'என் வேலைகளைக் காட்டு',
+  tabSaved: 'சேமித்தவை',
+  latestJobsHint: 'புதியவை முதலில், வடிகட்டிகளுடன்',
+  newTodayHint: 'கடந்த 24 மணி நேரத்தில் வந்தவை',
+  newJobsTitle: 'புதிய வேலைகள்',
+  pickCityTitle: 'எந்த நகரம்?',
+  pickCityHint: 'எப்போது வேண்டுமானாலும் மாற்றலாம்.',
+  searchCity: 'நகரத்தைத் தேடுங்கள்',
 };

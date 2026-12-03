@@ -1,3 +1,4 @@
+import { InteractionManager } from 'react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import seed from '../data/seed.json';
@@ -42,6 +43,7 @@ interface AppState {
   alertsSeenAt: number;
   savesTotal: number;
   reviewAskedAt: number | null;
+  notifAskedAt: number | null;  // the in-app "turn on job alerts" popup (2 min after start) was shown
 
   /** Merge a fresh feed in; returns the jobs never seen before on this device. */
   ingest: (feed: Feed) => Job[];
@@ -54,7 +56,7 @@ const rawSeed = seed as unknown as Feed;
 // old jobs never show anywhere (Jobs, Govt, Alerts): drop them from the seed and every fresh feed
 const seedFeed: Feed = { ...rawSeed, jobs: rawSeed.jobs.filter((j) => !isStale(j)) };
 
-const PERSIST_MAX_JOBS = 2500;
+const JOBS_KEY = 'khaleej-jobs';
 
 export const useApp = create<AppState>()(
   persist(
@@ -89,6 +91,7 @@ export const useApp = create<AppState>()(
       alertsSeenAt: Date.now(),
       savesTotal: 0,
       reviewAskedAt: null,
+      notifAskedAt: null,
 
       ingest: (rawFeed) => {
         const feed = { ...rawFeed, jobs: rawFeed.jobs.filter((j) => !isStale(j)) };
@@ -124,23 +127,47 @@ export const useApp = create<AppState>()(
       name: 'khaleej-app',
       version: 1,
       storage: createJSONStorage(() => Storage),
-      // The feed has 5000+ jobs (5 MB). Saving all of them on every change made each tap rewrite 5 MB, so only
-      // the picked country's jobs are kept on the phone (newest 2500 when no country). The rest comes back
-      // with the next feed refresh, which runs on every start.
-      partialize: ({ ingest, toggleSave, addAlert, set, syncing, jobs, ...rest }) => ({
-        ...rest,
-        jobs: rest.country ? jobs.filter((j) => j.country === rest.country || j.source === 'user') : jobs.slice(0, PERSIST_MAX_JOBS),
-      }),
+      // The feed has 5000+ jobs (5 MB). They are NOT in this blob: saving them on every tap (country, city,
+      // alerts seen...) froze the app for seconds. Jobs have their own key, written only after a refresh.
+      partialize: ({ ingest, toggleSave, addAlert, set, syncing, jobs, ...rest }) => rest,
     },
   ),
 );
 
+// ---- jobs: own storage key, saved once per refresh (debounced, after animations), never on other taps
+let jobsLoaded = false;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+useApp.subscribe((s, prev) => {
+  if (!jobsLoaded || s.jobs === prev.jobs) return;
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    InteractionManager.runAfterInteractions(() => {
+      Promise.resolve(Storage.setItem(JOBS_KEY, JSON.stringify(useApp.getState().jobs))).catch(() => {});
+    });
+  }, 3000);
+});
+
+async function loadJobs() {
+  try {
+    const raw = await Storage.getItem(JOBS_KEY);
+    const list = raw ? (JSON.parse(raw) as Job[]) : null;
+    if (Array.isArray(list) && list.length) {
+      const fresh = list.filter((j) => j && j.id && !isStale(j));
+      // keep whichever is newer: the bundled seed or what this phone saved
+      if (fresh.length >= useApp.getState().jobs.length / 2) useApp.setState({ jobs: fresh });
+    }
+  } catch {}
+  jobsLoaded = true;
+}
+
+let hydration: Promise<void> | null = null;
 export function waitForHydration(): Promise<void> {
-  if (useApp.persist.hasHydrated()) return Promise.resolve();
-  return new Promise((resolve) => {
+  hydration ??= new Promise<void>((resolve) => {
+    if (useApp.persist.hasHydrated()) return resolve();
     const unsub = useApp.persist.onFinishHydration(() => {
       unsub();
       resolve();
     });
-  });
+  }).then(loadJobs);
+  return hydration;
 }

@@ -13,6 +13,7 @@ import { track } from '@/lib/analytics';
 import { blockUser, currentUid } from '@/lib/community';
 import { jobSaveToggled, storeLink } from '@/lib/engagement';
 import { prettyDate, safeUrl, toIntl } from '@/lib/format';
+import { goBack } from '@/lib/nav';
 import { useI18n } from '@/lib/i18n';
 import { scheduleDeadlineReminder } from '@/lib/notify';
 import { COUNTRY_META, countryName } from '@/lib/places';
@@ -46,7 +47,7 @@ export default function JobDetail() {
     return (
       <View style={[styles.screen, { backgroundColor: c.bg, paddingTop: insets.top + 40 }]}>
         <EmptyState icon="briefcase-remove-outline" title={t('jobNotFound')} hint="" />
-        <Tap onPress={() => router.back()} style={[styles.apply, { backgroundColor: c.primary, marginHorizontal: 16 }]}>
+        <Tap onPress={goBack} style={[styles.apply, { backgroundColor: c.primary, marginHorizontal: 16 }]}>
           <Text style={[styles.applyText, tf('bold')]}>{t('back')}</Text>
         </Tap>
       </View>
@@ -74,7 +75,7 @@ export default function JobDetail() {
   return (
     <View style={[styles.screen, { backgroundColor: c.bg }]}>
       <View style={[styles.top, { paddingTop: insets.top + 6, backgroundColor: c.card, borderBottomColor: c.border }]}>
-        <Tap onPress={() => router.back()} style={styles.iconBtn} accessibilityLabel={t('back')}>
+        <Tap onPress={goBack} style={styles.iconBtn} accessibilityLabel={t('back')}>
           <Icon name="arrow-left" size={24} color={c.text} />
         </Tap>
         <Text style={[styles.topTitle, tf('bold'), { color: c.text }]} numberOfLines={1}>{t('jobDetails')}</Text>

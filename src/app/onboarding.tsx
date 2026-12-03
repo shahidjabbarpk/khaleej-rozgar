@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { BackHandler, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/community';
 import { Dropdown } from '@/components/Dropdown';
@@ -17,10 +17,12 @@ import { CATEGORY_META, font, useTheme } from '@/lib/theme';
 import type { Category, Country } from '@/lib/types';
 
 /**
- * First launch, max 3 screens:
- *   1. language (English preselected) + country (6 flags) + optional city
- *   2. job types + who are you
- *   3. "Turn on job alerts": alerts are ON by default; on Android 13+ this is where POST_NOTIFICATIONS is asked.
+ * First launch, step by step (Back on every step, also the phone's Back button):
+ *   0. language + country (6 flags)
+ *   1. city of that country (own screen, so a wrong pick is easy to change) - skipped for "All Gulf"
+ *   2. job types + who are you -> done
+ * No notification question here: people first want to see jobs. The "turn on job alerts" popup comes
+ * after about 2 minutes of use (components/NotifPrompt.tsx).
  */
 export default function Onboarding() {
   useStatusBar('hero');
@@ -30,12 +32,29 @@ export default function Onboarding() {
   const s = useApp();
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [cityQ, setCityQ] = useState('');
 
-  const finish = async (ask: boolean) => {
+  // back one step at a time (never out of the app from step 1 or 2)
+  const back = () => setStep((x) => (x === 2 && !useApp.getState().country ? 0 : Math.max(0, x - 1)));
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (step === 0) return false;
+      back();
+      return true;
+    });
+    return () => sub.remove();
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const cities = useMemo(() => {
+    const q = cityQ.trim().toLowerCase();
+    return s.country ? CITIES[s.country].filter((x) => !q || x.toLowerCase().includes(q)) : [];
+  }, [s.country, cityQ]);
+
+  const finish = async () => {
     setBusy(true);
-    const granted = await setupNotifications(ask).catch(() => false);
+    // only creates the channels - the permission itself is asked later by the in-app popup
+    const granted = await setupNotifications(false).catch(() => false);
     track('alert_setup', { where: 'onboarding', granted });
-    // alerts stay ON in the app either way; without the permission the Alerts tab shows "Turn on"
     useApp.getState().set({ onboarded: true, notify: true });
     syncTopics().catch(() => {});
     registerBackgroundDetector().catch(() => {});
@@ -54,8 +73,16 @@ export default function Onboarding() {
   return (
     <LinearGradient colors={[c.heroA, c.heroB, c.heroC]} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }]}>
-        <View style={styles.dots}>
-          {[0, 1, 2].map((i) => <View key={i} style={[styles.dot, { backgroundColor: i <= step ? '#fff' : 'rgba(255,255,255,0.3)' }]} />)}
+        <View style={styles.topRow}>
+          {step > 0 ? (
+            <Tap onPress={back} style={styles.backBtn} accessibilityLabel={t('back')}>
+              <Icon name="arrow-left" size={24} color="#fff" />
+            </Tap>
+          ) : <View style={styles.backBtn} />}
+          <View style={styles.dots}>
+            {[0, 1, 2].map((i) => <View key={i} style={[styles.dot, { backgroundColor: i <= step ? '#fff' : 'rgba(255,255,255,0.3)' }]} />)}
+          </View>
+          <View style={styles.backBtn} />
         </View>
 
         {step === 0 && (
@@ -82,18 +109,11 @@ export default function Onboarding() {
                   );
                 })}
               </View>
-              {s.country && (
-                <>
-                  <Text style={[styles.label, tf('bold'), { color: c.sub, marginTop: 14 }]}>{t('chooseCity')}</Text>
-                  <Dropdown full searchable label={t('chooseCity')} icon="map-marker" value={s.city} allLabel={t('allCities')}
-                    options={CITIES[s.country].map((x) => ({ value: x, label: x }))} onChange={(v) => s.set({ city: v })} />
-                </>
-              )}
               <View style={{ marginTop: 18 }}>
-                <PrimaryButton label={t('continue')} icon="arrow-right" onPress={() => setStep(1)} />
+                <PrimaryButton label={t('continue')} icon="arrow-right" onPress={() => setStep(s.country ? 1 : 2)} disabled={!s.country} />
               </View>
               {!s.country && (
-                <Tap onPress={() => setStep(1)} style={{ alignSelf: 'stretch', padding: 10 }}>
+                <Tap onPress={() => setStep(2)} style={{ alignSelf: 'stretch', padding: 10 }}>
                   <Text style={[tf(), { color: c.sub, textAlign: 'center', lineHeight: 30 }]}>{t('allGulf')}</Text>
                 </Tap>
               )}
@@ -101,7 +121,35 @@ export default function Onboarding() {
           </>
         )}
 
-        {step === 1 && (
+        {step === 1 && s.country && (
+          <>
+            <Text style={[styles.h1, tf('bold')]}>{t('pickCityTitle')}</Text>
+            <Text style={[styles.sub, tf()]}>{COUNTRY_META[s.country].flag}  {countryName(s.country, lang)} • {t('pickCityHint')}</Text>
+            <View style={[styles.card, { backgroundColor: c.card }]}>
+              <View style={[styles.citySearch, { backgroundColor: c.bg, borderColor: c.border }]}>
+                <Icon name="magnify" size={20} color={c.faint} />
+                <TextInput value={cityQ} onChangeText={setCityQ} placeholder={t('searchCity')} placeholderTextColor={c.faint}
+                  autoCorrect={false} style={[styles.cityInput, { color: c.text }]} />
+              </View>
+              {[null, ...cities].map((x) => {
+                const on = s.city === x;
+                return (
+                  <Tap key={x ?? 'all'} onPress={() => s.set({ city: x })} scaleTo={0.98}
+                    style={[styles.cityRow, { borderColor: on ? c.primary : c.border, backgroundColor: on ? c.primarySoft : c.card }]}>
+                    <Icon name={x ? 'map-marker' : 'map-marker-multiple'} size={20} color={on ? c.primary : c.faint} />
+                    <Text style={[styles.cityName, tf(on ? 'bold' : 'regular'), { color: on ? c.primary : c.text }]}>{x ?? t('allCities')}</Text>
+                    <Icon name={on ? 'radiobox-marked' : 'radiobox-blank'} size={22} color={on ? c.primary : c.border} />
+                  </Tap>
+                );
+              })}
+              <View style={{ marginTop: 14 }}>
+                <PrimaryButton label={t('continue')} icon="arrow-right" onPress={() => setStep(2)} />
+              </View>
+            </View>
+          </>
+        )}
+
+        {step === 2 && (
           <>
             <Text style={[styles.h1, tf('bold')]}>{t('chooseCategories')}</Text>
             <Text style={[styles.sub, tf()]}>{t('chooseCategoriesHint')}</Text>
@@ -133,23 +181,8 @@ export default function Onboarding() {
                 })}
               </View>
               <View style={{ marginTop: 18 }}>
-                <PrimaryButton label={t('continue')} icon="arrow-right" onPress={() => setStep(2)} disabled={!s.alertCategories.length} />
+                <PrimaryButton label={t('continue')} icon="arrow-right" onPress={finish} busy={busy} disabled={!s.alertCategories.length} />
               </View>
-            </View>
-          </>
-        )}
-
-        {step === 2 && (
-          <>
-            <View style={styles.bell}><Icon name="bell-ring" size={64} color="#fff" /></View>
-            <Text style={[styles.h1, tf('bold'), { textAlign: 'center' }]}>{t('neverMissTitle')}</Text>
-            <Text style={[styles.p, tf(), { textAlign: 'center' }]}>{t('neverMissHint')}</Text>
-            <View style={[styles.card, { backgroundColor: c.card }]}>
-              {/* the one big, bold action; "Not now" stays small and quiet */}
-              <PrimaryButton label={t('allow')} icon="bell" color={c.accent} onPress={() => finish(true)} busy={busy} />
-              <Tap onPress={() => finish(false)} style={{ alignSelf: 'center', paddingVertical: 12, paddingHorizontal: 24 }}>
-                <Text style={[tf(), { color: c.faint, fontSize: 14.5 }]}>{t('notNow')}</Text>
-              </Tap>
             </View>
           </>
         )}
@@ -162,7 +195,13 @@ export default function Onboarding() {
 
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 18, flexGrow: 1 },
-  dots: { flexDirection: 'row', gap: 6, alignSelf: 'center', marginBottom: 22 },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
+  backBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  dots: { flexDirection: 'row', gap: 6 },
+  citySearch: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, marginBottom: 10 },
+  cityInput: { flex: 1, fontFamily: font.regular, fontSize: 15 },
+  cityRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1.5, marginBottom: 8 },
+  cityName: { flex: 1, fontSize: 15.5 },
   dot: { width: 28, height: 5, borderRadius: 3 },
   h1: { color: '#fff', fontSize: 25, marginBottom: 6 },
   sub: { color: 'rgba(255,255,255,0.85)', fontSize: 14, marginBottom: 14, lineHeight: 20 },
@@ -178,6 +217,5 @@ const styles = StyleSheet.create({
   catText: { fontSize: 11.5, textAlign: 'center' },
   roles: { flexDirection: 'row', gap: 10 },
   role: { flex: 1, alignItems: 'center', gap: 6, padding: 14, borderRadius: 14, borderWidth: 1.5 },
-  bell: { alignSelf: 'center', width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center', marginVertical: 20 },
   footer: { color: 'rgba(255,255,255,0.7)', fontSize: 12, textAlign: 'center', marginTop: 'auto', paddingTop: 20, fontFamily: font.regular },
 });

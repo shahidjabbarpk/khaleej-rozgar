@@ -376,4 +376,11 @@ export const si: Partial<Record<Key, string>> = {
   postYourself: 'ඔබව පළ කරන්න - මට රැකියාවක් ඕන',
   postYourselfHint: 'ඔබේ නම, වැඩ සහ WhatsApp මෙහි පෙන්වයි, සේවා යෝජකයන්ට ඇමතිය හැක. නොමිලේ.',
   showMyJobs: 'මගේ රැකියා පෙන්වන්න',
+  tabSaved: 'සුරැකි',
+  latestJobsHint: 'අලුත් ඒවා මුලින්, පෙරහන් සමඟ',
+  newTodayHint: 'පසුගිය පැය 24 තුළ පළ වූ',
+  newJobsTitle: 'නව රැකියා',
+  pickCityTitle: 'කුමන නගරයද?',
+  pickCityHint: 'ඔබට ඕනෑම වේලාවක එය වෙනස් කළ හැක.',
+  searchCity: 'නගරය සොයන්න',
 };

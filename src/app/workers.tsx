@@ -7,6 +7,7 @@ import { WorkerCard } from '@/components/WorkerCard';
 import { BottomBanner } from '@/lib/ads';
 import { communityReady, fetchSeekers } from '@/lib/community';
 import { useI18n } from '@/lib/i18n';
+import { goBack } from '@/lib/nav';
 import { useApp } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 import type { Country, Seeker } from '@/lib/types';
@@ -34,7 +35,7 @@ export default function Workers() {
     <View>
       <Hero title={t('findWorkers')} subtitle={t('findWorkersHint')}
         left={(
-          <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.round} accessibilityLabel={t('back')}>
+          <Tap onPress={goBack} style={styles.round} accessibilityLabel={t('back')}>
             <Icon name="arrow-left" size={22} color="#fff" />
           </Tap>
         )}

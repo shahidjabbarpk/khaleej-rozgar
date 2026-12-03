@@ -81,9 +81,10 @@ export async function notifyNewJobs(jobs: Job[], skip: Set<string> = new Set()):
   } else {
     const title = `🔔 ${wanted.length} ${translate(lang, 'notifTitleMany')}`;
     const body = wanted.slice(0, 4).map((j) => `• ${j.title}`).join('\n');
-    addAlert({ id: `many-${Date.now()}`, title, body, at: Date.now() });
+    const jobIds = wanted.slice(0, 50).map((j) => j.id);
+    addAlert({ id: `many-${Date.now()}`, title, body, jobIds, at: Date.now() });
     await Notifications.scheduleNotificationAsync({
-      content: { title, body, data: { screen: '/' } },
+      content: { title, body, data: { jobIds: jobIds.join(',') } },
       trigger: Platform.OS === 'android' ? { channelId: CHANNEL } : null,
     });
   }

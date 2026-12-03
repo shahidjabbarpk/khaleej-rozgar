@@ -376,4 +376,11 @@ export const tl: Partial<Record<Key, string>> = {
   postYourself: 'I-post ang sarili - kailangan ko ng trabaho',
   postYourselfHint: 'Ipapakita rito ang pangalan, trabaho at WhatsApp mo para matawagan ka ng employer. Libre.',
   showMyJobs: 'Ipakita ang mga trabaho ko',
+  tabSaved: 'Naka-save',
+  latestJobsHint: 'pinakabago muna, may mga filter',
+  newTodayHint: 'nai-post sa huling 24 oras',
+  newJobsTitle: 'Mga bagong trabaho',
+  pickCityTitle: 'Aling lungsod?',
+  pickCityHint: 'Mapapalitan mo ito anumang oras.',
+  searchCity: 'Maghanap ng lungsod',
 };
