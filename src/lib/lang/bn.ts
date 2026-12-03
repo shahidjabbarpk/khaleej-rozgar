@@ -383,4 +383,9 @@ export const bn: Partial<Record<Key, string>> = {
   pickCityTitle: 'কোন শহর?',
   pickCityHint: 'আপনি যেকোনো সময় বদলাতে পারবেন।',
   searchCity: 'শহর খুঁজুন',
+  jobFrom: 'কোথা থেকে',
+  'from.private': 'কোম্পানির ওয়েবসাইট',
+  'from.govt': 'সরকারি',
+  'from.user': 'অ্যাপে পোস্ট করা',
+  searchWorkers: 'নাম, কাজ, শহর খুঁজুন…',
 };

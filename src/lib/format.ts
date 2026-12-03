@@ -112,6 +112,17 @@ export function safeUrl(url: string): string {
 /** Private + employer-posted jobs: what the Jobs side of the app lists (government jobs have their own tab). */
 export const listedJobs = (jobs: Job[]) => jobs.filter((j) => j.sector === 'private' || j.source === 'user');
 
+const allCache = new WeakMap<Job[], Job[]>();
+/** Every job (company sites, govt, posted in app), newest first - for searches across all sources. */
+export function newestAll(jobs: Job[]): Job[] {
+  let r = allCache.get(jobs);
+  if (!r) {
+    r = sortJobs(jobs, 'newest');
+    allCache.set(jobs, r);
+  }
+  return r;
+}
+
 // Sorting 5000+ jobs on every screen open made pages slow to open: sort once per feed and reuse it.
 const listedCache = new WeakMap<Job[], Job[]>();
 /** Private + user-posted jobs, newest first. Cached per `jobs` array (a new array only after a refresh). */

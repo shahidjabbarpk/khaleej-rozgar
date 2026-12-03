@@ -383,4 +383,9 @@ export const ar: Partial<Record<Key, string>> = {
   pickCityTitle: 'أي مدينة؟',
   pickCityHint: 'يمكنك تغييرها في أي وقت.',
   searchCity: 'ابحث عن مدينة',
+  jobFrom: 'المصدر',
+  'from.private': 'مواقع الشركات',
+  'from.govt': 'حكومية',
+  'from.user': 'منشورة في التطبيق',
+  searchWorkers: 'ابحث بالاسم أو العمل أو المدينة…',
 };

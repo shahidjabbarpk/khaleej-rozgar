@@ -383,4 +383,9 @@ export const ps: Partial<Record<Key, string>> = {
   pickCityTitle: 'کوم ښار؟',
   pickCityHint: 'تاسو یې هر وخت بدلولی شئ.',
   searchCity: 'ښار ولټوئ',
+  jobFrom: 'له کومه ځایه',
+  'from.private': 'د شرکتونو ویب سایټونه',
+  'from.govt': 'دولتي',
+  'from.user': 'په اپ کې خپاره شوې',
+  searchWorkers: 'نوم، کار، ښار ولټوئ…',
 };

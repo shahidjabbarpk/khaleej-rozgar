@@ -383,4 +383,9 @@ export const si: Partial<Record<Key, string>> = {
   pickCityTitle: 'කුමන නගරයද?',
   pickCityHint: 'ඔබට ඕනෑම වේලාවක එය වෙනස් කළ හැක.',
   searchCity: 'නගරය සොයන්න',
+  jobFrom: 'කොහෙන්ද',
+  'from.private': 'සමාගම් වෙබ් අඩවි',
+  'from.govt': 'රජයේ',
+  'from.user': 'යෙදුමේ පළ කළ',
+  searchWorkers: 'නම, රැකියාව, නගරය සොයන්න…',
 };

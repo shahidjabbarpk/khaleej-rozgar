@@ -383,4 +383,9 @@ export const ne: Partial<Record<Key, string>> = {
   pickCityTitle: 'कुन सहर?',
   pickCityHint: 'तपाईं यसलाई जुनसुकै बेला बदल्न सक्नुहुन्छ।',
   searchCity: 'सहर खोज्नुहोस्',
+  jobFrom: 'कहाँबाट',
+  'from.private': 'कम्पनी वेबसाइट',
+  'from.govt': 'सरकारी',
+  'from.user': 'एपमा पोस्ट',
+  searchWorkers: 'नाम, काम, सहर खोज्नुहोस्…',
 };

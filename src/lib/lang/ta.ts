@@ -383,4 +383,9 @@ export const ta: Partial<Record<Key, string>> = {
   pickCityTitle: 'எந்த நகரம்?',
   pickCityHint: 'எப்போது வேண்டுமானாலும் மாற்றலாம்.',
   searchCity: 'நகரத்தைத் தேடுங்கள்',
+  jobFrom: 'எங்கிருந்து',
+  'from.private': 'நிறுவன இணையதளங்கள்',
+  'from.govt': 'அரசு',
+  'from.user': 'செயலியில் பதிவிட்டவை',
+  searchWorkers: 'பெயர், வேலை, நகரம் தேடுங்கள்…',
 };

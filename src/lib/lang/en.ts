@@ -425,6 +425,11 @@ export const en = {
   pickCityTitle: 'Which city?',
   pickCityHint: 'You can change it any time.',
   searchCity: 'Search city',
+  jobFrom: 'From',
+  'from.private': 'Company websites',
+  'from.govt': 'Government',
+  'from.user': 'Posted in app',
+  searchWorkers: 'Search name, work, city…',
 };
 
 export type Key = keyof typeof en;

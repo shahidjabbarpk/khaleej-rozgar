@@ -383,4 +383,9 @@ export const ur: Partial<Record<Key, string>> = {
   pickCityTitle: 'کون سا شہر؟',
   pickCityHint: 'آپ اسے کبھی بھی بدل سکتے ہیں۔',
   searchCity: 'شہر تلاش کریں',
+  jobFrom: 'کہاں سے',
+  'from.private': 'کمپنی ویب سائٹس',
+  'from.govt': 'سرکاری',
+  'from.user': 'ایپ میں پوسٹ',
+  searchWorkers: 'نام، کام، شہر تلاش کریں…',
 };

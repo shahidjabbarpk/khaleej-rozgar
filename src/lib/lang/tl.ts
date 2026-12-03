@@ -383,4 +383,9 @@ export const tl: Partial<Record<Key, string>> = {
   pickCityTitle: 'Aling lungsod?',
   pickCityHint: 'Mapapalitan mo ito anumang oras.',
   searchCity: 'Maghanap ng lungsod',
+  jobFrom: 'Mula sa',
+  'from.private': 'Mga website ng kumpanya',
+  'from.govt': 'Gobyerno',
+  'from.user': 'Na-post sa app',
+  searchWorkers: 'Hanapin ang pangalan, trabaho, lungsod…',
 };

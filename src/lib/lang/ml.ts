@@ -383,4 +383,9 @@ export const ml: Partial<Record<Key, string>> = {
   pickCityTitle: 'ഏത് നഗരം?',
   pickCityHint: 'എപ്പോൾ വേണമെങ്കിലും മാറ്റാം.',
   searchCity: 'നഗരം തിരയുക',
+  jobFrom: 'എവിടെ നിന്ന്',
+  'from.private': 'കമ്പനി വെബ്സൈറ്റുകൾ',
+  'from.govt': 'സർക്കാർ',
+  'from.user': 'ആപ്പിൽ പോസ്റ്റ് ചെയ്തത്',
+  searchWorkers: 'പേര്, ജോലി, നഗരം തിരയുക…',
 };

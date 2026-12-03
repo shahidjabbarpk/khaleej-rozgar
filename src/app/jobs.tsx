@@ -9,7 +9,7 @@ import { EmptyState, Icon, Tap, useStatusBar } from '@/components/ui';
 import { useLocalSearchParams } from 'expo-router';
 import { BottomBanner } from '@/lib/ads';
 import { refreshJobs } from '@/lib/feed';
-import { isNew, jobAgeDays, MAX_JOB_AGE_DAYS, newestListed, sortJobs } from '@/lib/format';
+import { isNew, isStale, jobAgeDays, MAX_JOB_AGE_DAYS, newestAll, newestListed, sortJobs } from '@/lib/format';
 import { goBack, useAfterTransition, useBackToHome } from '@/lib/nav';
 import { useI18n } from '@/lib/i18n';
 import { CITIES, jobInArea } from '@/lib/places';
@@ -18,7 +18,10 @@ import { CATEGORY_META, font, useTheme } from '@/lib/theme';
 import type { Category, Country, Eligibility } from '@/lib/types';
 import type { IconName } from '@/components/ui';
 
-const ELIG: Eligibility[] = ['expats', 'visa', 'anyone', 'locals'];
+const ELIG: Eligibility[] = ['expats', 'visa', 'anyone', 'locals', 'unknown']; // 'unknown' = "Not stated" (the Other option)
+type From = 'private' | 'govt' | 'user';
+const FROM: From[] = ['private', 'govt', 'user'];
+const fromOf = (j: { sector: string; source: string }): From => (j.source === 'user' ? 'user' : j.sector === 'govt' ? 'govt' : 'private');
 const AGES = ['1', '3', '7', '30'] as const; // posted within N days
 
 /**
@@ -47,6 +50,7 @@ export default function Jobs() {
   const [q, setQ] = useState(p.q ?? '');
   const [cat, setCat] = useState<Category | null>((p.cat as Category) || null);
   const [elig, setElig] = useState<Eligibility | null>(null);
+  const [from, setFrom] = useState<From | null>(null); // where the job comes from; none = all
   const [age, setAge] = useState<string | null>(p.age ?? '30'); // default: last 30 days
   const myCats = useApp((s) => s.alertCategories);
   // "My jobs" = the job types picked in onboarding; "All jobs" = everything
@@ -73,17 +77,20 @@ export default function Jobs() {
     if (!ready) return [];
     if (ids) return sortJobs(jobs.filter((j) => ids.has(j.id)), 'newest');
     const s = q.trim().toLowerCase();
-    return newestListed(jobs).filter((j) =>
+    // a search or a "From" pick looks at ALL sources (company sites, govt, posted in app); otherwise the
+    // normal list = company + posted jobs (govt has its own tab)
+    const base = s || from ? newestAll(jobs).filter((j) => !isStale(j) && (!from || fromOf(j) === from)) : newestListed(jobs);
+    return base.filter((j) =>
       jobInArea(j, country, city, true)
       && (!cat || j.category === cat)
-      && (cat || scope === 'all' || !hasMine || myCats.includes(j.category))
+      && (cat || s || scope === 'all' || !hasMine || myCats.includes(j.category)) // a typed search looks at every job type
       && jobAgeDays(j) <= (age ? Number(age) : MAX_JOB_AGE_DAYS)
       && (!elig || j.eligibility === elig)
-      && (!s || `${j.title} ${j.organization} ${j.cities.join(' ')}`.toLowerCase().includes(s)));
-  }, [ready, ids, jobs, q, cat, elig, country, city, age, scope, hasMine, myCats]);
+      && (!s || `${j.title} ${j.organization} ${j.cities.join(' ')} ${t(`cat.${j.category}`)}`.toLowerCase().includes(s)));
+  }, [ready, ids, jobs, q, cat, elig, from, country, city, age, scope, hasMine, myCats, t]);
   const newCount = useMemo(() => list.filter((j) => isNew(j)).length, [list]);
 
-  const filtered = !!(q || cat || elig || city || age !== '30');
+  const filtered = !!(q || cat || elig || from || city || age !== '30');
   const header = (
     <View>
       <Hero title={t(ids ? 'newJobsTitle' : 'segJobs')} subtitle={ready ? `${list.length} ${t('liveJobs')} • ${newCount} ${t('newToday')}` : ' '}
@@ -128,10 +135,12 @@ export default function Jobs() {
             onChange={(v) => setCat(v as Category | null)} />
           <Dropdown label={t('postedWithin')} icon="calendar-clock" value={age} allLabel={t('ageAny')}
             options={AGES.map((d) => ({ value: d, label: t(`age.${d}` as 'age.1') }))} onChange={setAge} />
+          <Dropdown label={t('jobFrom')} icon="source-branch" value={from}
+            options={FROM.map((k) => ({ value: k, label: t(`from.${k}`) }))} onChange={(v) => setFrom(v as From | null)} />
           <Dropdown label={t('whoCanApply')} icon="account-check" value={elig}
             options={ELIG.map((k) => ({ value: k, label: t(`elig.${k}`) }))} onChange={(v) => setElig(v as Eligibility | null)} />
           {filtered && (
-            <Tap onPress={() => { setQ(''); setCat(null); setElig(null); setAge('30'); setCity(null); }} style={styles.clear}>
+            <Tap onPress={() => { setQ(''); setCat(null); setElig(null); setFrom(null); setAge('30'); setCity(null); }} style={styles.clear}>
               <Text style={[tf(), { color: c.primary, fontSize: 13 }]}>{t('clearFilters')}</Text>
             </Tap>
           )}

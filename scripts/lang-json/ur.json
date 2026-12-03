@@ -88,5 +88,10 @@
 "newJobsTitle": "نئی نوکریاں",
 "pickCityTitle": "کون سا شہر؟",
 "pickCityHint": "آپ اسے کبھی بھی بدل سکتے ہیں۔",
-"searchCity": "شہر تلاش کریں"
+"searchCity": "شہر تلاش کریں",
+"jobFrom": "کہاں سے",
+"from.private": "کمپنی ویب سائٹس",
+"from.govt": "سرکاری",
+"from.user": "ایپ میں پوسٹ",
+"searchWorkers": "نام، کام، شہر تلاش کریں…"
 }
