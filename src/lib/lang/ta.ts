@@ -388,4 +388,6 @@ export const ta: Partial<Record<Key, string>> = {
   'from.govt': 'அரசு',
   'from.user': 'செயலியில் பதிவிட்டவை',
   searchWorkers: 'பெயர், வேலை, நகரம் தேடுங்கள்…',
+  typeYourWork: 'உங்கள் வேலையை எழுதுங்கள், உதா. warehouse',
+  onlyJobsWith: '\'{x}\' வேலைகள் மட்டும் காட்டு',
 };

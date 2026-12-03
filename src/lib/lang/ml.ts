@@ -388,4 +388,6 @@ export const ml: Partial<Record<Key, string>> = {
   'from.govt': 'സർക്കാർ',
   'from.user': 'ആപ്പിൽ പോസ്റ്റ് ചെയ്തത്',
   searchWorkers: 'പേര്, ജോലി, നഗരം തിരയുക…',
+  typeYourWork: 'നിങ്ങളുടെ ജോലി എഴുതുക, ഉദാ. warehouse',
+  onlyJobsWith: '\'{x}\' ജോലികൾ മാത്രം കാണിക്കുക',
 };

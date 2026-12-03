@@ -9,7 +9,7 @@ import { EmptyState, Icon, Tap, useStatusBar } from '@/components/ui';
 import { useLocalSearchParams } from 'expo-router';
 import { BottomBanner } from '@/lib/ads';
 import { refreshJobs } from '@/lib/feed';
-import { isNew, isStale, jobAgeDays, MAX_JOB_AGE_DAYS, newestAll, newestListed, sortJobs } from '@/lib/format';
+import { isNew, isStale, jobAgeDays, MAX_JOB_AGE_DAYS, mineMatcher, newestAll, newestListed, sortJobs } from '@/lib/format';
 import { goBack, useAfterTransition, useBackToHome } from '@/lib/nav';
 import { useI18n } from '@/lib/i18n';
 import { CITIES, jobInArea } from '@/lib/places';
@@ -18,7 +18,7 @@ import { CATEGORY_META, font, useTheme } from '@/lib/theme';
 import type { Category, Country, Eligibility } from '@/lib/types';
 import type { IconName } from '@/components/ui';
 
-const ELIG: Eligibility[] = ['expats', 'visa', 'anyone', 'locals', 'unknown']; // 'unknown' = "Not stated" (the Other option)
+const ELIG: Eligibility[] = ['expats', 'visa', 'anyone', 'locals']; // 'anyone' = "Everyone", includes 'unknown'
 type From = 'private' | 'govt' | 'user';
 const FROM: From[] = ['private', 'govt', 'user'];
 const fromOf = (j: { sector: string; source: string }): From => (j.source === 'user' ? 'user' : j.sector === 'govt' ? 'govt' : 'private');
@@ -54,7 +54,9 @@ export default function Jobs() {
   const [age, setAge] = useState<string | null>(p.age ?? '30'); // default: last 30 days
   const myCats = useApp((s) => s.alertCategories);
   // "My jobs" = the job types picked in onboarding; "All jobs" = everything
-  const hasMine = myCats.length > 0 && myCats.length < ALL_CATEGORIES.length;
+  const myWords = useApp((s) => s.myKeywords);
+  const mine = useMemo(() => mineMatcher(myCats, ALL_CATEGORIES.length, myWords), [myCats, myWords]);
+  const hasMine = mine.active;
   const [scope, setScope] = useState<'mine' | 'all'>(hasMine && !p.q && !p.cat && !p.cc && !p.city && !p.age ? 'mine' : 'all');
   const [picker, setPicker] = useState(false);
   // a new search / pick from Home always shows that search (never a leftover filter or screen)
@@ -83,11 +85,11 @@ export default function Jobs() {
     return base.filter((j) =>
       jobInArea(j, country, city, true)
       && (!cat || j.category === cat)
-      && (cat || s || scope === 'all' || !hasMine || myCats.includes(j.category)) // a typed search looks at every job type
+      && (cat || s || scope === 'all' || !hasMine || mine.match(j)) // a typed search looks at every job type
       && jobAgeDays(j) <= (age ? Number(age) : MAX_JOB_AGE_DAYS)
-      && (!elig || j.eligibility === elig)
+      && (!elig || j.eligibility === elig || (elig === 'anyone' && j.eligibility === 'unknown'))
       && (!s || `${j.title} ${j.organization} ${j.cities.join(' ')} ${t(`cat.${j.category}`)}`.toLowerCase().includes(s)));
-  }, [ready, ids, jobs, q, cat, elig, from, country, city, age, scope, hasMine, myCats, t]);
+  }, [ready, ids, jobs, q, cat, elig, from, country, city, age, scope, hasMine, mine, t]);
   const newCount = useMemo(() => list.filter((j) => isNew(j)).length, [list]);
 
   const filtered = !!(q || cat || elig || from || city || age !== '30');

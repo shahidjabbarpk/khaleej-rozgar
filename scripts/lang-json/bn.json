@@ -93,5 +93,7 @@
 "from.private": "কোম্পানির ওয়েবসাইট",
 "from.govt": "সরকারি",
 "from.user": "অ্যাপে পোস্ট করা",
-"searchWorkers": "নাম, কাজ, শহর খুঁজুন…"
+"searchWorkers": "নাম, কাজ, শহর খুঁজুন…",
+"typeYourWork": "আপনার কাজ লিখুন, যেমন warehouse",
+"onlyJobsWith": "শুধু '{x}' এর চাকরি দেখান"
 }

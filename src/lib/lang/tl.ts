@@ -388,4 +388,6 @@ export const tl: Partial<Record<Key, string>> = {
   'from.govt': 'Gobyerno',
   'from.user': 'Na-post sa app',
   searchWorkers: 'Hanapin ang pangalan, trabaho, lungsod…',
+  typeYourWork: 'Isulat ang trabaho mo, hal. warehouse',
+  onlyJobsWith: 'Ipakita lang ang mga trabahong \'{x}\'',
 };

@@ -388,4 +388,6 @@ export const ne: Partial<Record<Key, string>> = {
   'from.govt': 'सरकारी',
   'from.user': 'एपमा पोस्ट',
   searchWorkers: 'नाम, काम, सहर खोज्नुहोस्…',
+  typeYourWork: 'आफ्नो काम लेख्नुहोस्, जस्तै warehouse',
+  onlyJobsWith: '\'{x}\' का जागिर मात्र देखाउनुहोस्',
 };

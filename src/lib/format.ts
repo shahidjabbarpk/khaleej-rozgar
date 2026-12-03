@@ -123,6 +123,19 @@ export function newestAll(jobs: Job[]): Job[] {
   return r;
 }
 
+/**
+ * "My job types": the picked categories and/or own words (e.g. "warehouse"). With only words picked, only
+ * jobs whose title / company has one of those words show - nothing else.
+ */
+export function mineMatcher(cats: string[], allCount: number, words: string[]) {
+  const catsOn = cats.length > 0 && cats.length < allCount;
+  const ws = words.map((w) => w.toLowerCase()).filter(Boolean);
+  const active = catsOn || ws.length > 0;
+  const match = (j: Job) => (catsOn && cats.includes(j.category))
+    || (ws.length > 0 && ws.some((w) => `${j.title} ${j.organization}`.toLowerCase().includes(w)));
+  return { active, match };
+}
+
 // Sorting 5000+ jobs on every screen open made pages slow to open: sort once per feed and reuse it.
 const listedCache = new WeakMap<Job[], Job[]>();
 /** Private + user-posted jobs, newest first. Cached per `jobs` array (a new array only after a refresh). */

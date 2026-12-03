@@ -71,8 +71,8 @@ export const en = {
   'elig.locals': 'Locals only',
   'elig.expats': 'Expats welcome',
   'elig.visa': 'Visa provided',
-  'elig.anyone': 'Anyone can apply',
-  'elig.unknown': 'Not stated',
+  'elig.anyone': 'Everyone',
+  'elig.unknown': 'Everyone',
 
   // sources
   'src.dubaicareers': 'Dubai Government',
@@ -430,6 +430,8 @@ export const en = {
   'from.govt': 'Government',
   'from.user': 'Posted in app',
   searchWorkers: 'Search name, work, city…',
+  typeYourWork: 'Type your work, e.g. warehouse',
+  onlyJobsWith: "Show only '{x}' jobs",
 };
 
 export type Key = keyof typeof en;

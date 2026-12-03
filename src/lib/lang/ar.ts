@@ -45,8 +45,8 @@ export const ar: Partial<Record<Key, string>> = {
   'elig.locals': 'للمواطنين فقط',
   'elig.expats': 'مرحب بالوافدين',
   'elig.visa': 'التأشيرة متوفرة',
-  'elig.anyone': 'متاح للجميع',
-  'elig.unknown': 'غير محدد',
+  'elig.anyone': 'الجميع',
+  'elig.unknown': 'الجميع',
   'src.dubaicareers': 'حكومة دبي',
   'src.greenhouse': 'موقع الشركة',
   'src.lever': 'موقع الشركة',
@@ -388,4 +388,6 @@ export const ar: Partial<Record<Key, string>> = {
   'from.govt': 'حكومية',
   'from.user': 'منشورة في التطبيق',
   searchWorkers: 'ابحث بالاسم أو العمل أو المدينة…',
+  typeYourWork: 'اكتب عملك، مثل warehouse',
+  onlyJobsWith: 'اعرض فقط وظائف \'{x}\'',
 };

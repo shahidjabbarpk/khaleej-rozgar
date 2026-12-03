@@ -93,5 +93,7 @@
 "from.private": "کمپنی ویب سائٹس",
 "from.govt": "سرکاری",
 "from.user": "ایپ میں پوسٹ",
-"searchWorkers": "نام، کام، شہر تلاش کریں…"
+"searchWorkers": "نام، کام، شہر تلاش کریں…",
+"typeYourWork": "اپنا کام لکھیں، جیسے warehouse",
+"onlyJobsWith": "صرف '{x}' والی نوکریاں دکھائیں"
 }

@@ -210,13 +210,13 @@ export function EmptyState({ icon, title, hint, action }: { icon: IconName; titl
   );
 }
 
-/** "Who can apply" label: Locals only / Expats welcome / Visa provided / Anyone / Not stated. */
+/** "Who can apply" label: Locals only / Expats welcome / Visa provided / Everyone (also when the feed does not say). */
 export function EligibilityTag({ job }: { job: Job }) {
   const c = useTheme();
   const { t, tf } = useI18n();
   const e = job.eligibility;
   const [icon, col]: [IconName, string] = e === 'locals' ? ['account-lock', c.warn] : e === 'expats' ? ['earth', c.ok]
-    : e === 'visa' ? ['passport', c.primary] : e === 'anyone' ? ['account-group', c.ok] : ['help-circle-outline', c.faint];
+    : e === 'visa' ? ['passport', c.primary] : ['account-group', c.ok];
   return (
     <View style={[styles.catPill, { backgroundColor: col + '18', borderColor: col + '33' }]}>
       <Icon name={icon} size={11} color={col} />

@@ -29,7 +29,7 @@ export default function Govt() {
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
     return sortJobs(jobs.filter((j) => j.sector === 'govt' && !isStale(j) && (!country || j.country === country)
-      && (!elig || j.eligibility === elig) && jobAgeDays(j) <= (age ? Number(age) : MAX_JOB_AGE_DAYS)
+      && (!elig || j.eligibility === elig || (elig === 'anyone' && j.eligibility === 'unknown')) && jobAgeDays(j) <= (age ? Number(age) : MAX_JOB_AGE_DAYS)
       && (!s || `${j.title} ${j.organization} ${j.cities.join(' ')}`.toLowerCase().includes(s))), 'newest');
   }, [jobs, country, q, elig, age]);
   const portals = GOVT_PORTALS.filter((p) => !country || p.country === country);
@@ -63,7 +63,7 @@ export default function Govt() {
       </Hero>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
         <Dropdown label={t('whoCanApply')} icon="account-check" value={elig}
-          options={(['locals', 'expats', 'visa', 'anyone', 'unknown'] as Eligibility[]).map((k) => ({ value: k, label: t(`elig.${k}`) }))}
+          options={(['locals', 'expats', 'visa', 'anyone'] as Eligibility[]).map((k) => ({ value: k, label: t(`elig.${k}`) }))}
           onChange={(v) => setElig(v as Eligibility | null)} />
         <Dropdown label={t('postedWithin')} icon="calendar-clock" value={age} allLabel={t('ageAny')}
           options={['1', '3', '7', '30'].map((d) => ({ value: d, label: t(`age.${d}` as 'age.1') }))} onChange={setAge} />

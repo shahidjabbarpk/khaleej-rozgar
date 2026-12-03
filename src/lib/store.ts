@@ -26,6 +26,7 @@ interface AppState {
   notifyReminders: boolean;
   translateOnMobile: boolean; // allow 30 MB ML Kit packs on mobile data
   alertCategories: Category[];
+  myKeywords: string[];       // own job types typed in "My job types" (e.g. "warehouse"): My jobs = titles with these words
   subscribedTopics: string[]; // FCM topics this device is in now
   alertHistory: AlertItem[];
   country: Country | null;    // picked in onboarding; null = all Gulf
@@ -74,6 +75,7 @@ export const useApp = create<AppState>()(
       notifyReminders: true,
       translateOnMobile: false,
       alertCategories: [...ALL_CATEGORIES],
+      myKeywords: [],
       subscribedTopics: [],
       alertHistory: [],
       country: null,

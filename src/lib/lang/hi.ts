@@ -45,8 +45,8 @@ export const hi: Partial<Record<Key, string>> = {
   'elig.locals': 'केवल स्थानीय नागरिक',
   'elig.expats': 'विदेशी भी आवेदन करें',
   'elig.visa': 'वीज़ा कंपनी देगी',
-  'elig.anyone': 'कोई भी आवेदन करे',
-  'elig.unknown': 'नहीं बताया गया',
+  'elig.anyone': 'सभी',
+  'elig.unknown': 'सभी',
   'src.dubaicareers': 'दुबई सरकार',
   'src.greenhouse': 'कंपनी वेबसाइट',
   'src.lever': 'कंपनी वेबसाइट',
@@ -388,4 +388,6 @@ export const hi: Partial<Record<Key, string>> = {
   'from.govt': 'सरकारी',
   'from.user': 'ऐप में पोस्ट',
   searchWorkers: 'नाम, काम, शहर खोजें…',
+  typeYourWork: 'अपना काम लिखें, जैसे warehouse',
+  onlyJobsWith: 'सिर्फ़ \'{x}\' वाली नौकरियाँ दिखाएँ',
 };

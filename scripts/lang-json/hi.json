@@ -93,5 +93,7 @@
 "from.private": "कंपनी वेबसाइटें",
 "from.govt": "सरकारी",
 "from.user": "ऐप में पोस्ट",
-"searchWorkers": "नाम, काम, शहर खोजें…"
+"searchWorkers": "नाम, काम, शहर खोजें…",
+"typeYourWork": "अपना काम लिखें, जैसे warehouse",
+"onlyJobsWith": "सिर्फ़ '{x}' वाली नौकरियाँ दिखाएँ"
 }

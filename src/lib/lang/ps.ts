@@ -388,4 +388,6 @@ export const ps: Partial<Record<Key, string>> = {
   'from.govt': 'دولتي',
   'from.user': 'په اپ کې خپاره شوې',
   searchWorkers: 'نوم، کار، ښار ولټوئ…',
+  typeYourWork: 'خپل کار ولیکئ، لکه warehouse',
+  onlyJobsWith: 'یوازې د \'{x}\' دندې وښایاست',
 };

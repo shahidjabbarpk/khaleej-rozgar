@@ -388,4 +388,6 @@ export const si: Partial<Record<Key, string>> = {
   'from.govt': 'රජයේ',
   'from.user': 'යෙදුමේ පළ කළ',
   searchWorkers: 'නම, රැකියාව, නගරය සොයන්න…',
+  typeYourWork: 'ඔබේ රැකියාව ලියන්න, උදා. warehouse',
+  onlyJobsWith: '\'{x}\' රැකියා පමණක් පෙන්වන්න',
 };

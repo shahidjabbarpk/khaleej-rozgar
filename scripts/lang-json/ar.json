@@ -93,5 +93,7 @@
 "from.private": "مواقع الشركات",
 "from.govt": "حكومية",
 "from.user": "منشورة في التطبيق",
-"searchWorkers": "ابحث بالاسم أو العمل أو المدينة…"
+"searchWorkers": "ابحث بالاسم أو العمل أو المدينة…",
+"typeYourWork": "اكتب عملك، مثل warehouse",
+"onlyJobsWith": "اعرض فقط وظائف '{x}'"
 }
