@@ -32,6 +32,19 @@ Gulf jobs: Saudi Arabia, Dubai UAE, Qatar, Kuwait, Oman, Bahrain & govt jobs
 
 **Full description**
 ```
+⚠️ DISCLAIMER: Khaleej Rozgar is an independent app. It is NOT a government app and is NOT affiliated with, endorsed by or representing any government, ministry or government entity in Saudi Arabia, the UAE, Qatar, Kuwait, Oman or Bahrain. We only show job information that is already public, and every government job opens its original official page.
+
+OFFICIAL SOURCES of the government information in this app:
+• Dubai Careers (Dubai Government): https://jobs.dubaicareers.ae
+• FAHR – UAE Federal Government: https://www.fahr.gov.ae
+• Jadarat – Saudi National Employment Platform: https://jadarat.sa
+• Ministry of Labour Qatar: https://www.mol.gov.qa
+• Civil Service Commission Kuwait: https://www.csc.gov.kw
+• Ministry of Labour Oman: https://mol.gov.om
+• Civil Service Bureau Bahrain: https://www.csb.gov.bh
+• LMRA Bahrain (expat work): https://www.lmra.gov.bh
+Always check the details and apply only on the official website. Khaleej Rozgar never asks job seekers for any fee – never pay anyone to get a job.
+
 Khaleej Rozgar brings Gulf jobs to your phone: jobs in Saudi Arabia, Dubai & UAE, Qatar, Kuwait, Oman and Bahrain – government jobs from official portals, company jobs and jobs posted by employers. Job alerts arrive the moment a new job comes. Use the app in English, Arabic, Urdu, Hindi or Bangla.
 
 🇸🇦 JOBS IN SAUDI ARABIA (KSA)
@@ -72,9 +85,6 @@ English, العربية, اردو, हिन्दी and বাংলা. Job p
 📄 CV MAKER
 Make a professional CV as a PDF and send it on WhatsApp.
 
-IMPORTANT
-Khaleej Rozgar is an independent app. It is NOT affiliated with, endorsed by or representing any government or government entity. Government job information is taken from public official websites such as dubaicareers.ae (Dubai Government), jadarat.sa (Saudi Arabia), fahr.gov.ae (UAE), mol.gov.qa (Qatar), csc.gov.kw (Kuwait), mol.gov.om (Oman) and csb.gov.bh (Bahrain). Company jobs link to the company's own job page. Always check the details and apply on the official website. Khaleej Rozgar never asks job seekers for any fee – never pay anyone to get a job.
-
 Website: https://itgreenservices.com
 Privacy policy: https://itgreenservices.com/app/privacy
 Contact: support@itgreenservices.com
@@ -99,6 +109,19 @@ Contact: support@itgreenservices.com
 
 **Full description**
 ```
+⚠️ تنبيه: Khaleej Rozgar تطبيق مستقل، وليس تطبيقاً حكومياً، وغير تابع لأي حكومة أو وزارة أو جهة حكومية في السعودية أو الإمارات أو قطر أو الكويت أو عُمان أو البحرين ولا يمثلها. نعرض فقط معلومات وظائف منشورة للعامة، وكل وظيفة حكومية تفتح صفحتها الرسمية الأصلية.
+
+المصادر الرسمية للمعلومات الحكومية في هذا التطبيق:
+• دبي للوظائف (حكومة دبي): https://jobs.dubaicareers.ae
+• الهيئة الاتحادية للموارد البشرية الحكومية – الإمارات: https://www.fahr.gov.ae
+• جدارات – المنصة الوطنية للتوظيف (السعودية): https://jadarat.sa
+• وزارة العمل – قطر: https://www.mol.gov.qa
+• ديوان الخدمة المدنية – الكويت: https://www.csc.gov.kw
+• وزارة العمل – عُمان: https://mol.gov.om
+• جهاز الخدمة المدنية – البحرين: https://www.csb.gov.bh
+• هيئة تنظيم سوق العمل – البحرين: https://www.lmra.gov.bh
+تحقّق دائماً من التفاصيل وقدّم عبر الموقع الرسمي فقط. لا تدفع أي مبلغ للحصول على وظيفة.
+
 Khaleej Rozgar يجمع لك وظائف الخليج في مكان واحد: وظائف في السعودية ودبي والإمارات وقطر والكويت وعُمان والبحرين. وظائف حكومية من البوابات الرسمية، ووظائف الشركات، ووظائف ينشرها أصحاب العمل مباشرة. تصلك تنبيهات الوظائف فور نشرها. التطبيق متاح بالعربية والإنجليزية والأوردو والهندية والبنغالية.
 
 🇸🇦 وظائف السعودية
@@ -130,9 +153,6 @@ Khaleej Rozgar يجمع لك وظائف الخليج في مكان واحد: و�
 🛡️ وظائف آمنة – لا تدفع أي رسوم
 نمنع المنشورات التي تطلب رسوم تأشيرة أو تسجيل أو تأميناً. يوجد زر إبلاغ وحظر في كل منشور.
 
-مهم
-Khaleej Rozgar تطبيق مستقل وغير تابع لأي حكومة أو جهة حكومية. معلومات الوظائف الحكومية مأخوذة من مواقع رسمية عامة مثل dubaicareers.ae وjadarat.sa وfahr.gov.ae وmol.gov.qa وcsc.gov.kw وmol.gov.om وcsb.gov.bh. تحقّق دائماً وقدّم عبر الموقع الرسمي. لا ندفع ولا نطلب أي رسوم من الباحثين عن عمل.
-
 سياسة الخصوصية: https://itgreenservices.com/app/privacy
 ```
 
@@ -152,6 +172,19 @@ Khaleej Rozgar تطبيق مستقل وغير تابع لأي حكومة أو ج
 
 **Full description**
 ```
+⚠️ اعلان: خلیج روزگار ایک آزاد ایپ ہے۔ یہ سرکاری ایپ نہیں اور سعودی عرب، یو اے ای، قطر، کویت، عمان یا بحرین کی کسی حکومت، وزارت یا سرکاری ادارے سے منسلک نہیں اور نہ ہی ان کی نمائندگی کرتی ہے۔ ہم صرف وہ نوکریاں دکھاتے ہیں جو پہلے سے عوامی ہیں، اور ہر سرکاری نوکری اپنا اصل سرکاری صفحہ کھولتی ہے۔
+
+اس ایپ میں سرکاری معلومات کے سرکاری ذرائع:
+• دبئی کیریئرز (دبئی حکومت): https://jobs.dubaicareers.ae
+• FAHR – یو اے ای وفاقی حکومت: https://www.fahr.gov.ae
+• جدارات – سعودی قومی روزگار پلیٹ فارم: https://jadarat.sa
+• وزارت محنت قطر: https://www.mol.gov.qa
+• سول سروس کمیشن کویت: https://www.csc.gov.kw
+• وزارت محنت عمان: https://mol.gov.om
+• سول سروس بیورو بحرین: https://www.csb.gov.bh
+• LMRA بحرین (غیر ملکی ورکرز): https://www.lmra.gov.bh
+ہمیشہ تفصیل چیک کریں اور صرف سرکاری ویب سائٹ پر اپلائی کریں۔ نوکری کے لیے کبھی کسی کو پیسے نہ دیں۔
+
 خلیج روزگار گلف کی نوکریاں آپ کے فون پر لاتا ہے: سعودی عرب، دبئی اور یو اے ای، قطر، کویت، عمان اور بحرین کی نوکریاں۔ سرکاری پورٹلز سے سرکاری نوکریاں، کمپنیوں کی نوکریاں اور آجروں کی پوسٹ کی ہوئی نوکریاں۔ نئی نوکری آتے ہی الرٹ۔ ایپ اردو، انگریزی، عربی، ہندی اور بنگالی میں۔
 
 🇸🇦 سعودی عرب کی نوکریاں – ریاض، جدہ، دمام، خبر، مکہ، مدینہ، جبیل
@@ -165,9 +198,6 @@ Khaleej Rozgar تطبيق مستقل وغير تابع لأي حكومة أو ج
 📝 آجر مفت نوکری پوسٹ کریں، ورکرز "مجھے نوکری چاہیے" پوسٹ کریں
 🛡️ ویزا فیس یا رجسٹریشن فیس مانگنے والی پوسٹ بلاک – نوکری کے لیے کبھی پیسے نہ دیں
 📄 سی وی میکر – PDF بنا کر WhatsApp پر بھیجیں
-
-اہم
-خلیج روزگار ایک آزاد ایپ ہے اور کسی حکومت یا سرکاری ادارے سے منسلک نہیں۔ سرکاری نوکریوں کی معلومات سرکاری ویب سائٹس (dubaicareers.ae، jadarat.sa، fahr.gov.ae، mol.gov.qa، csc.gov.kw، mol.gov.om، csb.gov.bh) سے لی جاتی ہیں۔ ہمیشہ سرکاری ویب سائٹ پر ہی اپلائی کریں۔
 
 پرائیویسی پالیسی: https://itgreenservices.com/app/privacy
 ```
