@@ -97,7 +97,16 @@ async function main() {
 
   const fresh = jobs.filter((j) => !known.has(j.id));
   mkdirSync('data', { recursive: true });
-  writeFileSync(OUT, JSON.stringify({ updatedAt: now, jobs } satisfies Feed));
+  // applyUrl that only repeats url is dropped (the app falls back to url): keeps the feed under
+  // jsDelivr's 20 MB limit so the CDN backup link keeps working, and makes the download smaller
+  const slim = jobs.map((j) => (j.applyUrl && j.applyUrl === j.url && j.source !== 'admin' && j.source !== 'user' ? (({ applyUrl, ...rest }) => rest)(j) : j));
+  // hard cap: if it is still too big, the oldest jobs go (the list is sorted newest first)
+  let body = JSON.stringify({ updatedAt: now, jobs: slim } satisfies Feed);
+  for (let n = slim.length; Buffer.byteLength(body) > 19_000_000 && n > 1000; ) {
+    n -= 500;
+    body = JSON.stringify({ updatedAt: now, jobs: slim.slice(0, n) } satisfies Feed);
+  }
+  writeFileSync(OUT, body);
   console.log(`feed: ${jobs.length} jobs, ${fresh.length} new`);
 
   // ---- push
