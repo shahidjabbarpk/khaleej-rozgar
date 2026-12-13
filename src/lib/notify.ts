@@ -105,9 +105,12 @@ export function searchLabel(a: SearchAlert, catLabel: (c: string) => string): st
 
 /** "Alert me for this search": one notification per saved search that has new jobs. */
 export async function notifySearchAlerts(fresh: Job[]): Promise<void> {
-  const { searchAlerts, lang, addAlert } = useApp.getState();
-  if (!searchAlerts.length || !fresh.length || !(await notificationsAllowed())) return;
-  for (const a of searchAlerts) {
+  const { searchAlerts, myKeywords, country, city, notify, lang, addAlert } = useApp.getState();
+  // own typed job types ("warehouse") alert like saved searches, in the user's own country / city
+  const wordAlerts: SearchAlert[] = notify ? myKeywords.map((w) => ({ id: `w-${w}`, q: w, cat: null, country, city })) : [];
+  const all = [...searchAlerts, ...wordAlerts];
+  if (!all.length || !fresh.length || !(await notificationsAllowed())) return;
+  for (const a of all) {
     const hits = fresh.filter((j) => searchMatches(j, a));
     if (!hits.length) continue;
     const name = searchLabel(a, (c) => translate(lang, `cat.${c}` as 'cat.driver'));

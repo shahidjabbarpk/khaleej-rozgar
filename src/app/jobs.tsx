@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-nat
 import { Dropdown } from '@/components/Dropdown';
 import { CountryButton, Hero } from '@/components/Header';
 import { JobList } from '@/components/JobList';
-import { JobTypePicker } from '@/components/JobTypePicker';
+import { JobTypePicker, JobTypeSheet } from '@/components/JobTypePicker';
 import { EmptyState, Icon, Tap, useStatusBar } from '@/components/ui';
 import { useLocalSearchParams } from 'expo-router';
 import { BottomBanner } from '@/lib/ads';
@@ -60,6 +60,7 @@ export default function Jobs() {
   const hasMine = mine.active;
   const [scope, setScope] = useState<'mine' | 'all'>(hasMine && !p.q && !p.cat && !p.cc && !p.city && !p.age ? 'mine' : 'all');
   const [picker, setPicker] = useState(false);
+  const [typeSheet, setTypeSheet] = useState(false);
   // a new search / pick from Home always shows that search (never a leftover filter or screen)
   useEffect(() => {
     setQ(p.q ?? '');
@@ -144,9 +145,17 @@ export default function Jobs() {
             <Dropdown label={t('city')} icon="map-marker" value={city} allLabel={t('allCities')} searchable
               options={CITIES[country].map((x) => ({ value: x, label: x }))} onChange={setCity} />
           )}
-          <Dropdown label={t('category')} icon="shape" value={cat} searchable
-            options={ALL_CATEGORIES.map((k) => ({ value: k, label: t(`cat.${k}`), icon: CATEGORY_META[k].icon as IconName }))}
-            onChange={(v) => setCat(v as Category | null)} />
+          {/* job type: the searchable list; a typed word (e.g. "warehouse") becomes the search */}
+          <Tap onPress={() => setTypeSheet(true)}
+            style={[styles.typeBtn, { backgroundColor: cat ? c.primary : c.card, borderColor: cat ? c.primary : c.border }]}>
+            <Icon name={cat ? CATEGORY_META[cat].icon as IconName : 'shape'} size={15} color={cat ? '#fff' : c.sub} />
+            <Text style={[tf(cat ? 'bold' : 'regular'), { color: cat ? '#fff' : c.text, fontSize: 13, flexShrink: 1 }]} numberOfLines={1}>
+              {cat ? t(`cat.${cat}`) : t('category')}
+            </Text>
+            {cat
+              ? <Tap onPress={() => setCat(null)} accessibilityLabel={t('clearFilters')}><Icon name="close" size={15} color="#fff" /></Tap>
+              : <Icon name="chevron-down" size={16} color={c.faint} />}
+          </Tap>
           <Dropdown label={t('postedWithin')} icon="calendar-clock" value={age} allLabel={t('ageAny')}
             options={AGES.map((d) => ({ value: d, label: t(`age.${d}` as 'age.1') }))} onChange={setAge} />
           <Dropdown label={t('jobFrom')} icon="source-branch" value={from}
@@ -205,6 +214,8 @@ export default function Jobs() {
               )} />
           ) : <EmptyState icon="briefcase-search-outline" title={t('noJobs')} hint={t('noJobsHint')} />}
         />
+      <JobTypeSheet visible={typeSheet} onClose={() => setTypeSheet(false)} current={cat}
+        onPick={({ cat: k, word }) => { setTypeSheet(false); if (k) { setCat(k); } else { setCat(null); setQ(word ?? ''); } setScope('all'); }} />
       <JobTypePicker visible={picker} onClose={() => setPicker(false)} onSaved={() => { setPicker(false); useMine(); }} />
       <BottomBanner />
     </View>
@@ -220,6 +231,7 @@ const styles = StyleSheet.create({
   scopeRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 14 },
   edit: { width: 44, height: 40, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   scopeBtn: { flex: 1, height: 40, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  typeBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 38, paddingHorizontal: 12, borderRadius: 19, borderWidth: 1, maxWidth: 190 },
   clear: { paddingHorizontal: 8, height: 38, justifyContent: 'center' },
   alertRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginBottom: 10, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
   note: { flexDirection: 'row', gap: 8, alignItems: 'center', marginHorizontal: 16, marginBottom: 10, padding: 12, borderRadius: 12 },

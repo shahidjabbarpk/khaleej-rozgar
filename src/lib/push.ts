@@ -7,7 +7,8 @@ import { getMessaging, onMessage, setBackgroundMessageHandler, subscribeToTopic,
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { idsFromData } from './nav';
-import { useApp, waitForHydration } from './store';
+import { categorize } from './sources';
+import { ALL_CATEGORIES, useApp, waitForHydration } from './store';
 import { topicsFor } from './topics';
 
 let syncing: Promise<void> | null = null;
@@ -15,7 +16,10 @@ let syncing: Promise<void> | null = null;
 export function syncTopics(): Promise<void> {
   syncing ??= (async () => {
     const s = useApp.getState();
-    const want = new Set(topicsFor({ notify: s.notify, notifyGovt: s.notifyGovt, country: s.country, categories: s.alertCategories }));
+    // only own words picked (e.g. "warehouse"): follow the job types those words belong to, not every type
+    const fromWords = [...new Set(s.myKeywords.map(categorize))].filter((k) => k !== 'other');
+    const categories = s.alertCategories.length === ALL_CATEGORIES.length && fromWords.length ? fromWords : s.alertCategories;
+    const want = new Set(topicsFor({ notify: s.notify, notifyGovt: s.notifyGovt, country: s.country, categories }));
     const have = new Set(s.subscribedTopics);
     const m = getMessaging();
     const done = new Set(have);

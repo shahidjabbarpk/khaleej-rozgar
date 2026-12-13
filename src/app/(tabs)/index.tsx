@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Dropdown } from '@/components/Dropdown';
 import { CountryButton } from '@/components/Header';
 import { JobCard } from '@/components/JobCard';
-import { JobTypePicker } from '@/components/JobTypePicker';
+import { JobTypePicker, JobTypeSheet, useMyTypesLabel } from '@/components/JobTypePicker';
 import { Icon, type IconName, OrgAvatar, Tap, useStatusBar } from '@/components/ui';
 import { BottomBanner } from '@/lib/ads';
 import { ago, isNew, mineMatcher, newestListed } from '@/lib/format';
@@ -34,6 +34,8 @@ export default function Home() {
   const myWords = useApp((s) => s.myKeywords);
   const [q, setQ] = useState('');
   const [picker, setPicker] = useState(false);
+  const [typeSheet, setTypeSheet] = useState(false);
+  const myTypes = useMyTypesLabel();
 
   const mine = useMemo(() => mineMatcher(myCats, ALL_CATEGORIES.length, myWords), [myCats, myWords]);
   const data = useMemo(() => {
@@ -45,6 +47,7 @@ export default function Home() {
     return {
       forYou: mine.active ? here.filter((j) => mine.match(j)).slice(0, 12) : [],
       types,
+      counts,
       fresh: fresh.length,
       // "New today" when there are new jobs, else simply the newest ones
       latest: (fresh.length ? fresh : here).slice(0, 3),
@@ -86,6 +89,13 @@ export default function Home() {
 
         {/* jobs for you: from "My job types" */}
         <Section title={t('jobsForYou')} action={mine.active ? t('viewAll') : undefined} onAction={() => router.push('/jobs')} />
+        {mine.active && (
+          <Tap onPress={() => setPicker(true)} style={[styles.myTypes, { backgroundColor: c.primarySoft }]} accessibilityLabel={t('pickYourField')}>
+            <Icon name="briefcase-account" size={18} color={c.primary} />
+            <Text style={[tf('bold'), { color: c.primary, fontSize: 13.5, flex: 1 }]} numberOfLines={1}>{myTypes}</Text>
+            <Icon name="pencil" size={16} color={c.primary} />
+          </Tap>
+        )}
         {mine.active ? (
           data.forYou.length ? (
             <FlatList horizontal data={data.forYou} keyExtractor={(j) => j.id} showsHorizontalScrollIndicator={false}
@@ -106,7 +116,7 @@ export default function Home() {
 
         {/* popular job types with counts */}
         {data.types.length > 0 && <>
-          <Section title={t('popularTypes')} action={t('viewAll')} onAction={() => router.push({ pathname: '/browse', params: { by: 'category' } })} />
+          <Section title={t('popularTypes')} action={t('viewAll')} onAction={() => setTypeSheet(true)} />
           <View style={styles.grid}>
             {data.types.map(([k, n]) => (
               <Tap key={k} onPress={() => router.push({ pathname: '/jobs', params: { cat: k, ...(city ? { city } : {}) } })}
@@ -147,6 +157,11 @@ export default function Home() {
         </Tap>
       </ScrollView>
       <JobTypePicker visible={picker} onClose={() => setPicker(false)} onSaved={() => setPicker(false)} />
+      <JobTypeSheet visible={typeSheet} onClose={() => setTypeSheet(false)} counts={data.counts}
+        onPick={({ cat, word }) => {
+          setTypeSheet(false);
+          router.push({ pathname: '/jobs', params: { ...(cat ? { cat } : { q: word ?? '' }), ...(city ? { city } : {}) } });
+        }} />
       <BottomBanner />
     </View>
   );
@@ -213,6 +228,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 17, flex: 1 },
   empty: { paddingHorizontal: 16, fontSize: 13.5 },
   pick: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, padding: 14, borderRadius: 14, borderWidth: 1 },
+  myTypes: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginBottom: 10, paddingHorizontal: 12, height: 38, borderRadius: 19 },
   mini: { width: 180, padding: 12, borderRadius: 14, borderWidth: 1 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 },
   type: { width: '48%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, borderWidth: 1 },

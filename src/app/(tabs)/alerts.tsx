@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { AppState, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SwitchRow } from '@/components/SwitchRow';
 import { Hero } from '@/components/Header';
+import { JobTypePicker, useMyTypesLabel } from '@/components/JobTypePicker';
 import { EmptyState, Icon, type IconName, SectionTitle, Tap, useStatusBar } from '@/components/ui';
 import { BottomBanner } from '@/lib/ads';
 import { track } from '@/lib/analytics';
@@ -30,7 +31,8 @@ export default function Alerts() {
   const searchAlerts = useApp((s) => s.searchAlerts);
   const notify = useApp((s) => s.notify);
   const notifyGovt = useApp((s) => s.notifyGovt);
-  const cats = useApp((s) => s.alertCategories);
+  const [picker, setPicker] = useState(false);
+  const myTypes = useMyTypesLabel();
   const set = useApp((s) => s.set);
   const [allowed, setAllowed] = useState(true);
 
@@ -51,10 +53,6 @@ export default function Alerts() {
       setAllowed(true);
       track('alert_setup', { where: 'alerts_tab' });
     } else Linking.openSettings().catch(() => {});
-  };
-  const toggleCat = (k: Category) => {
-    set({ alertCategories: cats.includes(k) ? cats.filter((x) => x !== k) : [...cats, k] });
-    syncTopics().catch(() => {});
   };
 
   return (
@@ -110,11 +108,16 @@ export default function Alerts() {
             onChange={(v) => { set({ notifyGovt: v }); syncTopics().catch(() => {}); }} />
         </View>
         <Text style={[styles.sub, tf('bold'), { color: c.sub }]}>{t('alertCategories')}</Text>
-        <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
-          {ALL_CATEGORIES.map((k) => (
-            <SwitchRow key={k} icon={CATEGORY_META[k].icon as IconName} label={t(`cat.${k}`)} value={cats.includes(k)} onChange={() => toggleCat(k)} />
-          ))}
-        </View>
+        {/* one searchable list (types + typed work like "warehouse"), not a long column of switches */}
+        <Tap onPress={() => setPicker(true)} scaleTo={0.98} style={[styles.typeField, { backgroundColor: c.card, borderColor: c.border }]}>
+          <Icon name="bell-cog" size={22} color={c.primary} />
+          <Text style={[tf(myTypes ? 'bold' : 'regular'), { flex: 1, fontSize: 15, color: myTypes ? c.text : c.sub }]} numberOfLines={3}>
+            {myTypes || t('allJobs')}
+          </Text>
+          <Icon name="chevron-down" size={22} color={c.faint} />
+        </Tap>
+        <JobTypePicker visible={picker} onClose={() => setPicker(false)} onSaved={() => setPicker(false)}
+          title={t('alertCategories')} saveLabel={t('save')} />
       </ScrollView>
       <BottomBanner />
     </View>
@@ -129,6 +132,7 @@ const styles = StyleSheet.create({
   itemTitle: { fontFamily: font.semi, fontSize: 14.5 },
   itemBody: { fontFamily: font.regular, fontSize: 13 },
   time: { fontFamily: font.medium, fontSize: 11.5 },
+  typeField: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, minHeight: 56, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 1 },
   card: { marginHorizontal: 16, borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 4 },
   sub: { marginHorizontal: 18, marginTop: 16, marginBottom: 8, fontSize: 13 },
 });

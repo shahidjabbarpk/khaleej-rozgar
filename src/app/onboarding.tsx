@@ -5,16 +5,17 @@ import { BackHandler, ScrollView, StyleSheet, Text, TextInput, View } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/community';
 import { Dropdown } from '@/components/Dropdown';
-import { Icon, type IconName, Tap, useStatusBar } from '@/components/ui';
+import { JobTypePicker, useMyTypesLabel } from '@/components/JobTypePicker';
+import { Icon, Tap, useStatusBar } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { applyLanguage, LANGS, type Lang, useI18n } from '@/lib/i18n';
 import { setupNotifications } from '@/lib/notify';
 import { CITIES, COUNTRIES, COUNTRY_META, countryName } from '@/lib/places';
 import { syncTopics } from '@/lib/push';
 import { registerBackgroundDetector } from '@/lib/background';
-import { ALL_CATEGORIES, useApp } from '@/lib/store';
-import { CATEGORY_META, font, useTheme } from '@/lib/theme';
-import type { Category, Country } from '@/lib/types';
+import { useApp } from '@/lib/store';
+import { font, useTheme } from '@/lib/theme';
+import type { Country } from '@/lib/types';
 
 /**
  * First launch, step by step (Back on every step, also the phone's Back button):
@@ -33,6 +34,8 @@ export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [cityQ, setCityQ] = useState('');
+  const [picker, setPicker] = useState(false);
+  const myTypes = useMyTypesLabel();
 
   // back one step at a time (never out of the app from step 1 or 2)
   const back = () => setStep((x) => (x === 2 && !useApp.getState().country ? 0 : Math.max(0, x - 1)));
@@ -60,14 +63,6 @@ export default function Onboarding() {
     registerBackgroundDetector().catch(() => {});
     setBusy(false);
     router.replace('/');
-  };
-
-  // everything is on by default: the first tap picks just that type, later taps add/remove more.
-  // These types are the user's Home jobs ("My job types"); "All jobs" still shows the rest.
-  const toggleCat = (k: Category) => {
-    const cur = s.alertCategories;
-    if (cur.length === ALL_CATEGORIES.length) return s.set({ alertCategories: [k] });
-    s.set({ alertCategories: cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k] });
   };
 
   return (
@@ -154,19 +149,15 @@ export default function Onboarding() {
             <Text style={[styles.h1, tf('bold')]}>{t('chooseCategories')}</Text>
             <Text style={[styles.sub, tf()]}>{t('chooseCategoriesHint')}</Text>
             <View style={[styles.card, { backgroundColor: c.card }]}>
-              <View style={styles.cats}>
-                {ALL_CATEGORIES.map((k) => {
-                  const on = s.alertCategories.length < ALL_CATEGORIES.length && s.alertCategories.includes(k);
-                  const col = CATEGORY_META[k].colors[0];
-                  return (
-                    <Tap key={k} onPress={() => toggleCat(k)}
-                      style={[styles.cat, { borderColor: on ? col : c.border, backgroundColor: on ? col + '14' : c.bg }]}>
-                      <Icon name={CATEGORY_META[k].icon as IconName} size={22} color={on ? col : c.faint} />
-                      <Text style={[styles.catText, tf(on ? 'bold' : 'regular'), { color: on ? c.text : c.sub }]} numberOfLines={2}>{t(`cat.${k}`)}</Text>
-                    </Tap>
-                  );
-                })}
-              </View>
+              {/* own job types: one searchable list (types + any typed work, e.g. "warehouse") */}
+              <Tap onPress={() => setPicker(true)} scaleTo={0.98}
+                style={[styles.typeField, { borderColor: myTypes ? c.primary : c.accent, backgroundColor: c.bg }]}>
+                <Icon name="briefcase-search" size={22} color={myTypes ? c.primary : c.accent} />
+                <Text style={[{ flex: 1, fontSize: 15.5 }, tf(myTypes ? 'bold' : 'regular'), { color: myTypes ? c.text : c.faint }]} numberOfLines={2}>
+                  {myTypes || t('typeYourWork')}
+                </Text>
+                <Icon name="chevron-down" size={22} color={c.faint} />
+              </Tap>
               <Text style={[styles.label, tf('bold'), { color: c.sub, marginTop: 16 }]}>{t('whoAreYou')}</Text>
               <View style={styles.roles}>
                 {(['seeker', 'employer'] as const).map((r) => {
@@ -181,13 +172,19 @@ export default function Onboarding() {
                 })}
               </View>
               <View style={{ marginTop: 18 }}>
-                <PrimaryButton label={t('continue')} icon="arrow-right" onPress={finish} busy={busy} disabled={!s.alertCategories.length} />
+                <PrimaryButton label={t('continue')} icon="arrow-right" onPress={finish} busy={busy} disabled={!myTypes} />
+                {!myTypes && (
+                  <Tap onPress={finish} style={{ alignSelf: 'center', padding: 10, marginTop: 4 }}>
+                    <Text style={[tf(), { color: c.sub, fontSize: 13.5 }]}>{t('skip')} – {t('allJobs')}</Text>
+                  </Tap>
+                )}
               </View>
             </View>
           </>
         )}
 
         <Text style={[styles.footer, tf()]}>{t('onboardFooter')}</Text>
+        <JobTypePicker visible={picker} onClose={() => setPicker(false)} onSaved={() => setPicker(false)} saveLabel={t('save')} title={t('chooseCategories')} />
       </ScrollView>
     </LinearGradient>
   );
@@ -215,6 +212,7 @@ const styles = StyleSheet.create({
   cats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cat: { width: '31.5%', alignItems: 'center', gap: 6, paddingVertical: 12, paddingHorizontal: 4, borderRadius: 14, borderWidth: 1.5, minHeight: 84 },
   catText: { fontSize: 11.5, textAlign: 'center' },
+  typeField: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 14, borderRadius: 14, borderWidth: 2 },
   roles: { flexDirection: 'row', gap: 10 },
   role: { flex: 1, alignItems: 'center', gap: 6, padding: 14, borderRadius: 14, borderWidth: 1.5 },
   footer: { color: 'rgba(255,255,255,0.7)', fontSize: 12, textAlign: 'center', marginTop: 'auto', paddingTop: 20, fontFamily: font.regular },
