@@ -432,6 +432,14 @@ export const en = {
   searchWorkers: 'Search name, work, city…',
   typeYourWork: 'Type your work, e.g. warehouse',
   onlyJobsWith: "Show only '{x}' jobs",
+  jobsForYou: 'Jobs for you',
+  popularTypes: 'Popular job types',
+  hiringTitle: 'Hiring? Post a job free',
+  hiringHint: 'Employers and shops: 3 easy steps',
+  alertThisSearch: 'Alert me for this search',
+  alertThisSearchHint: 'Get a notification when new jobs match this search',
+  searchAlerts: 'My search alerts',
+  moreWays: 'More ways to find jobs',
 };
 
 export type Key = keyof typeof en;

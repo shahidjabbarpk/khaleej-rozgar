@@ -390,4 +390,12 @@ export const tl: Partial<Record<Key, string>> = {
   searchWorkers: 'Hanapin ang pangalan, trabaho, lungsod…',
   typeYourWork: 'Isulat ang trabaho mo, hal. warehouse',
   onlyJobsWith: 'Ipakita lang ang mga trabahong \'{x}\'',
+  jobsForYou: 'Mga trabaho para sa iyo',
+  popularTypes: 'Mga sikat na uri ng trabaho',
+  hiringTitle: 'Naghahanap ng tauhan? Mag-post ng trabaho nang libre',
+  hiringHint: 'Para sa employer at tindahan: 3 madaling hakbang',
+  alertThisSearch: 'I-alert ako sa search na ito',
+  alertThisSearchHint: 'Makakuha ng abiso kapag may bagong trabahong tugma sa search na ito',
+  searchAlerts: 'Mga search alert ko',
+  moreWays: 'Iba pang paraan para maghanap ng trabaho',
 };

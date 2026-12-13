@@ -390,4 +390,12 @@ export const ml: Partial<Record<Key, string>> = {
   searchWorkers: 'പേര്, ജോലി, നഗരം തിരയുക…',
   typeYourWork: 'നിങ്ങളുടെ ജോലി എഴുതുക, ഉദാ. warehouse',
   onlyJobsWith: '\'{x}\' ജോലികൾ മാത്രം കാണിക്കുക',
+  jobsForYou: 'നിങ്ങൾക്കുള്ള ജോലികൾ',
+  popularTypes: 'ജനപ്രിയ ജോലി തരങ്ങൾ',
+  hiringTitle: 'ജീവനക്കാരെ വേണോ? സൗജന്യമായി ജോലി പോസ്റ്റ് ചെയ്യൂ',
+  hiringHint: 'തൊഴിലുടമകൾക്കും കടകൾക്കും: 3 എളുപ്പ ഘട്ടങ്ങൾ',
+  alertThisSearch: 'ഈ തിരയലിന് അലർട്ട് നൽകൂ',
+  alertThisSearchHint: 'ഈ തിരയലിന് ചേരുന്ന പുതിയ ജോലി വന്നാൽ അറിയിപ്പ്',
+  searchAlerts: 'എന്റെ തിരയൽ അലർട്ടുകൾ',
+  moreWays: 'ജോലി കണ്ടെത്താൻ മറ്റു വഴികൾ',
 };

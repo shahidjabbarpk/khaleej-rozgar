@@ -98,3 +98,12 @@ export interface AlertItem {
   jobIds?: string[]; // "N new jobs" alert: tapping opens these
   at: number;
 }
+
+/** A saved search that sends its own alert when new jobs match it. */
+export interface SearchAlert {
+  id: string;
+  q: string;
+  cat: Category | null;
+  country: Country | null;
+  city: string | null;
+}

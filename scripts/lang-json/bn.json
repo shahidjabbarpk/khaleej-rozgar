@@ -95,5 +95,13 @@
 "from.user": "অ্যাপে পোস্ট করা",
 "searchWorkers": "নাম, কাজ, শহর খুঁজুন…",
 "typeYourWork": "আপনার কাজ লিখুন, যেমন warehouse",
-"onlyJobsWith": "শুধু '{x}' এর চাকরি দেখান"
+"onlyJobsWith": "শুধু '{x}' এর চাকরি দেখান",
+"jobsForYou": "আপনার জন্য চাকরি",
+"popularTypes": "জনপ্রিয় কাজ",
+"hiringTitle": "কর্মী দরকার? বিনামূল্যে চাকরি পোস্ট করুন",
+"hiringHint": "নিয়োগকর্তা ও দোকানদার: ৩টি সহজ ধাপ",
+"alertThisSearch": "এই সার্চের অ্যালার্ট দিন",
+"alertThisSearchHint": "এই সার্চের সাথে মেলে এমন নতুন চাকরি এলে নোটিফিকেশন",
+"searchAlerts": "আমার সার্চ অ্যালার্ট",
+"moreWays": "চাকরি খোঁজার আরও উপায়"
 }

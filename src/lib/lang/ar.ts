@@ -390,4 +390,12 @@ export const ar: Partial<Record<Key, string>> = {
   searchWorkers: 'ابحث بالاسم أو العمل أو المدينة…',
   typeYourWork: 'اكتب عملك، مثل warehouse',
   onlyJobsWith: 'اعرض فقط وظائف \'{x}\'',
+  jobsForYou: 'وظائف لك',
+  popularTypes: 'أنواع الوظائف الشائعة',
+  hiringTitle: 'تبحث عن موظفين؟ انشر وظيفة مجاناً',
+  hiringHint: 'لأصحاب العمل والمحلات: 3 خطوات سهلة',
+  alertThisSearch: 'نبّهني لهذا البحث',
+  alertThisSearchHint: 'احصل على إشعار عند وجود وظائف جديدة تطابق هذا البحث',
+  searchAlerts: 'تنبيهات البحث',
+  moreWays: 'طرق أخرى للبحث عن وظيفة',
 };

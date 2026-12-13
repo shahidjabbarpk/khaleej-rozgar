@@ -1,6 +1,6 @@
 import { useNetworkState } from 'expo-network';
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Dropdown } from '@/components/Dropdown';
 import { CountryButton, Hero } from '@/components/Header';
 import { JobList } from '@/components/JobList';
@@ -10,6 +10,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { BottomBanner } from '@/lib/ads';
 import { refreshJobs } from '@/lib/feed';
 import { isNew, isStale, jobAgeDays, MAX_JOB_AGE_DAYS, mineMatcher, newestAll, newestListed, sortJobs } from '@/lib/format';
+import { setupNotifications } from '@/lib/notify';
 import { goBack, useAfterTransition, useBackToHome } from '@/lib/nav';
 import { useI18n } from '@/lib/i18n';
 import { CITIES, jobInArea } from '@/lib/places';
@@ -93,6 +94,17 @@ export default function Jobs() {
   const newCount = useMemo(() => list.filter((j) => isNew(j)).length, [list]);
 
   const filtered = !!(q || cat || elig || from || city || age !== '30');
+  // "Alert me for this search": a typed word or a job type (+ the country / city of this list)
+  const searchAlerts = useApp((s) => s.searchAlerts);
+  const setApp = useApp((s) => s.set);
+  const typed = q.trim();
+  const alertOf = searchAlerts.find((a) => a.q.toLowerCase() === typed.toLowerCase() && a.cat === cat && a.country === country && a.city === city);
+  const toggleAlert = (on: boolean) => {
+    if (!on) return setApp({ searchAlerts: searchAlerts.filter((a) => a !== alertOf) });
+    const a = { id: `${Date.now()}`, q: typed, cat, country, city };
+    setApp({ searchAlerts: [a, ...searchAlerts].slice(0, 5) });
+    setupNotifications(true).catch(() => {});
+  };
   const header = (
     <View>
       <Hero title={t(ids ? 'newJobsTitle' : 'segJobs')} subtitle={ready ? `${list.length} ${t('liveJobs')} • ${newCount} ${t('newToday')}` : ' '}
@@ -149,6 +161,17 @@ export default function Jobs() {
         </ScrollView>
       )}
       </>}
+      {!ids && (typed || cat) && (
+        <View style={[styles.alertRow, { backgroundColor: c.card, borderColor: c.border }]}>
+          <Icon name="bell-ring-outline" size={20} color={c.primary} />
+          <View style={{ flex: 1 }}>
+            <Text style={[tf('bold'), { color: c.text, fontSize: 14 }]}>{t('alertThisSearch')}</Text>
+            <Text style={[tf(), { color: c.sub, fontSize: 12 }]} numberOfLines={2}>{t('alertThisSearchHint')}</Text>
+          </View>
+          <Switch value={!!alertOf} onValueChange={toggleAlert} trackColor={{ true: c.accent, false: c.border }} thumbColor="#fff"
+            accessibilityLabel={t('alertThisSearch')} />
+        </View>
+      )}
       {offline && (
         <View style={[styles.note, { backgroundColor: c.cardAlt }]}>
           <Icon name="wifi-off" size={18} color={c.sub} />
@@ -198,6 +221,7 @@ const styles = StyleSheet.create({
   edit: { width: 44, height: 40, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   scopeBtn: { flex: 1, height: 40, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   clear: { paddingHorizontal: 8, height: 38, justifyContent: 'center' },
+  alertRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginBottom: 10, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
   note: { flexDirection: 'row', gap: 8, alignItems: 'center', marginHorizontal: 16, marginBottom: 10, padding: 12, borderRadius: 12 },
   noteText: { flex: 1, fontSize: 13, lineHeight: 19 },
 });

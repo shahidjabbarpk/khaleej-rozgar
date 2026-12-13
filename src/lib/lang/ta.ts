@@ -390,4 +390,12 @@ export const ta: Partial<Record<Key, string>> = {
   searchWorkers: 'பெயர், வேலை, நகரம் தேடுங்கள்…',
   typeYourWork: 'உங்கள் வேலையை எழுதுங்கள், உதா. warehouse',
   onlyJobsWith: '\'{x}\' வேலைகள் மட்டும் காட்டு',
+  jobsForYou: 'உங்களுக்கான வேலைகள்',
+  popularTypes: 'பிரபல வேலை வகைகள்',
+  hiringTitle: 'ஆட்கள் தேவையா? இலவசமாக வேலை பதிவிடுங்கள்',
+  hiringHint: 'முதலாளிகள், கடைகள்: 3 எளிய படிகள்',
+  alertThisSearch: 'இந்தத் தேடலுக்கு அலர்ட் தரவும்',
+  alertThisSearchHint: 'இந்தத் தேடலுக்கு பொருந்தும் புதிய வேலை வந்தால் அறிவிப்பு',
+  searchAlerts: 'என் தேடல் அலர்ட்கள்',
+  moreWays: 'வேலை தேட மேலும் வழிகள்',
 };

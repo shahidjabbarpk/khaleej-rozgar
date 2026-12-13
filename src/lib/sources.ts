@@ -83,7 +83,7 @@ const CATS: [Category, RegExp][] = [
   ['construction', /\bconstruction|labou?r|mason|carpenter|plumber|welder|scaffold|steel fixer|foreman|painter\b|helper|rigger|fabricator|metal worker|glass|\btile|installation worker/i],
   ['health', /\bnurse|doctor|physician|paramedic|\bemt\b|anesthe|surgeon|caregiver|pharmac|medical|clinic|health|dental|radiolog|therapist|ممرض|طبيب/i],
   ['teaching', /\bteacher|lecturer|professor|tutor|instructor|educat|school|معلم/i],
-  ['it', /\bsoftware|developer|engineer.*(software|data|cloud|devops|backend|frontend|mobile|ml|ai)|data scien|devops|it support|network|cyber|programmer|qa engineer|product manager|ux|ui designer|android|ios\b/i],
+  ['it', /\bsoftware|developer|engineer.*(software|data|cloud|devops|backend|frontend|mobile|ml|ai)|data scien|devops|it support|network|cyber|programmer|qa engineer|product manager|ux|ui designer|android|ios\b|\bit (delivery|project|business|service|infrastructure)|cloud/i],
   ['engineering', /\bengineer|technician|electrician|mechanic|hvac|maintenance|surveyor|draftsman|mep\b|civil|مهندس|فني/i],
   ['sales', /\bsales|cashier|retail|store|shop|merchandis|account manager|business development|marketing|customer success|بائع|مبيعات/i],
   ['office', /\baccount|finance|admin|secretary|receptionist|hr\b|human resources|recruit|clerk|legal|analyst|manager|officer|coordinator|assistant|customer service|call center|مدير|موظف|محاسب/i],
@@ -98,8 +98,11 @@ export function eligibilityFrom(text: string): Eligibility {
 }
 
 /** Trade from the job title (first match wins; office is the broad fallback before 'other'). */
+// "Delivery Lead", "IT Delivery Manager", "Service Delivery..." are office / IT jobs, not riders
+const NOT_RIDER = /(service|project|program(me)?|digital|it|software|solution|technical|infrastructure|product|agile) delivery|delivery (lead|manager|director|head|excellence|assurance|consultant|architect|specialist|partner|executive|owner)/i;
+
 export function categorize(title: string): Category {
-  for (const [c, rx] of CATS) if (rx.test(title)) return c;
+  for (const [c, rx] of CATS) if (rx.test(title) && !(c === 'delivery' && NOT_RIDER.test(title))) return c;
   return 'other';
 }
 

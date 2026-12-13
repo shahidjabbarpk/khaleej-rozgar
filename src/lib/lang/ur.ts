@@ -390,4 +390,12 @@ export const ur: Partial<Record<Key, string>> = {
   searchWorkers: 'نام، کام، شہر تلاش کریں…',
   typeYourWork: 'اپنا کام لکھیں، جیسے warehouse',
   onlyJobsWith: 'صرف \'{x}\' والی نوکریاں دکھائیں',
+  jobsForYou: 'آپ کے لیے نوکریاں',
+  popularTypes: 'مشہور کام',
+  hiringTitle: 'ملازم چاہیے؟ مفت نوکری پوسٹ کریں',
+  hiringHint: 'آجر اور دکاندار: 3 آسان مرحلے',
+  alertThisSearch: 'اس سرچ کا الرٹ دیں',
+  alertThisSearchHint: 'اس سرچ سے ملتی نئی نوکری آنے پر نوٹیفکیشن',
+  searchAlerts: 'میرے سرچ الرٹ',
+  moreWays: 'نوکری ڈھونڈنے کے اور طریقے',
 };

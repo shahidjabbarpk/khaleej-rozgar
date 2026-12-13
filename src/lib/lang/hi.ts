@@ -390,4 +390,12 @@ export const hi: Partial<Record<Key, string>> = {
   searchWorkers: 'नाम, काम, शहर खोजें…',
   typeYourWork: 'अपना काम लिखें, जैसे warehouse',
   onlyJobsWith: 'सिर्फ़ \'{x}\' वाली नौकरियाँ दिखाएँ',
+  jobsForYou: 'आपके लिए नौकरियां',
+  popularTypes: 'लोकप्रिय काम',
+  hiringTitle: 'कर्मचारी चाहिए? मुफ्त नौकरी पोस्ट करें',
+  hiringHint: 'नियोक्ता और दुकानदार: 3 आसान कदम',
+  alertThisSearch: 'इस सर्च का अलर्ट दें',
+  alertThisSearchHint: 'इस सर्च से मिलती नई नौकरी आने पर सूचना',
+  searchAlerts: 'मेरे सर्च अलर्ट',
+  moreWays: 'नौकरी ढूंढने के और तरीके',
 };

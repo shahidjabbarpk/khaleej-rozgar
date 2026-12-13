@@ -8,7 +8,8 @@ import { BottomBanner } from '@/lib/ads';
 import { track } from '@/lib/analytics';
 import { useI18n } from '@/lib/i18n';
 import { openAlertTarget } from '@/lib/nav';
-import { notificationsAllowed, setupNotifications } from '@/lib/notify';
+import { notificationsAllowed, searchLabel, setupNotifications } from '@/lib/notify';
+import { router } from 'expo-router';
 import { syncTopics } from '@/lib/push';
 import { ALL_CATEGORIES, useApp } from '@/lib/store';
 import { CATEGORY_META, font, useTheme } from '@/lib/theme';
@@ -26,6 +27,7 @@ export default function Alerts() {
   const c = useTheme();
   const { t, tf } = useI18n();
   const history = useApp((s) => s.alertHistory);
+  const searchAlerts = useApp((s) => s.searchAlerts);
   const notify = useApp((s) => s.notify);
   const notifyGovt = useApp((s) => s.notifyGovt);
   const cats = useApp((s) => s.alertCategories);
@@ -72,6 +74,20 @@ export default function Alerts() {
             </Tap>
           </View>
         )}
+
+        {searchAlerts.length > 0 && <>
+          <SectionTitle title={t('searchAlerts')} />
+          {searchAlerts.map((a) => (
+            <Tap key={a.id} onPress={() => router.push({ pathname: '/jobs', params: { ...(a.q ? { q: a.q } : {}), ...(a.cat ? { cat: a.cat } : {}), ...(a.country ? { cc: a.country } : {}), ...(a.city ? { city: a.city } : {}) } })}
+              style={[styles.item, { backgroundColor: c.card, borderColor: c.border }]}>
+              <View style={[styles.dot, { backgroundColor: c.primarySoft }]}><Icon name="magnify" size={18} color={c.primary} /></View>
+              <Text style={[styles.itemTitle, { color: c.text, flex: 1 }]} numberOfLines={2}>{searchLabel(a, (k) => t(`cat.${k}` as 'cat.driver'))}</Text>
+              <Tap onPress={() => set({ searchAlerts: searchAlerts.filter((x) => x.id !== a.id) })} accessibilityLabel={t('delete')}>
+                <Icon name="close" size={20} color={c.faint} />
+              </Tap>
+            </Tap>
+          ))}
+        </>}
 
         <SectionTitle title={t('recentAlerts')} />
         {history.length ? history.slice(0, 40).map((a) => (

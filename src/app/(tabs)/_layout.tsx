@@ -1,4 +1,4 @@
-import { router, Tabs } from 'expo-router';
+import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { NotifPrompt } from '@/components/NotifPrompt';
@@ -14,7 +14,6 @@ const TABS: { name: string; icon: IconName; active: IconName; label: Key }[] = [
   { name: 'index', icon: 'briefcase-search-outline', active: 'briefcase-search', label: 'tabJobs' },
   { name: 'govt', icon: 'bank-outline', active: 'bank', label: 'tabGovt' },
   { name: 'saved', icon: 'heart-outline', active: 'heart', label: 'tabSaved' },
-  { name: 'post', icon: 'plus', active: 'plus', label: 'tabPost' },
   { name: 'alerts', icon: 'bell-outline', active: 'bell', label: 'tabAlerts' },
   { name: 'me', icon: 'account-circle-outline', active: 'account-circle', label: 'tabMe' },
 ];
@@ -31,17 +30,6 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
     <View style={[styles.bar, { backgroundColor: c.card, borderTopColor: c.border, paddingBottom: bottom, height: TAB_BAR_H + bottom }]}>
       {TABS.map((tab) => {
         const focused = tab.name === current;
-        if (tab.name === 'post') {
-          // a normal-size tab (6 tabs: a raised round + could not sit in the middle any more)
-          return (
-            <Tap key={tab.name} style={styles.tab} onPress={() => router.push('/post')} accessibilityLabel={t('tabPost')}>
-              <View style={[styles.plus, { backgroundColor: c.accent }]}>
-                <Icon name="plus" size={22} color="#fff" />
-              </View>
-              <Text style={[styles.label, tf('bold'), { color: c.accent }]} numberOfLines={1}>{t('tabPost')}</Text>
-            </Tap>
-          );
-        }
         const badge = tab.name === 'alerts' ? unread : tab.name === 'saved' ? savedCount : 0;
         return (
           <Tap key={tab.name} style={styles.tab} onPress={() => !focused && navigation.navigate(tab.name)} accessibilityLabel={t(tab.label)}>
@@ -82,7 +70,6 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 48 },
-  plus: { width: 30, height: 25, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 11 },
   count: { position: 'absolute', top: -5, right: -11, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', borderWidth: 2, paddingHorizontal: 3 },
   countText: { color: '#fff', fontSize: 9.5, fontFamily: font.bold },

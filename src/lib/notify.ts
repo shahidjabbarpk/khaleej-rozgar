@@ -4,7 +4,7 @@ import { deadlineMs } from './format';
 import { translate } from './i18n';
 import { jobInArea } from './places';
 import { useApp } from './store';
-import type { Job } from './types';
+import type { Job, SearchAlert } from './types';
 
 export const CHANNEL = 'new-jobs';
 
@@ -87,6 +87,39 @@ export async function notifyNewJobs(jobs: Job[], skip: Set<string> = new Set()):
       content: { title, body, data: { jobIds: jobIds.join(',') } },
       trigger: Platform.OS === 'android' ? { channelId: CHANNEL } : null,
     });
+  }
+}
+
+/** Same rule as the jobs list: area (strict), job type, and the typed words in title / company / city. */
+export function searchMatches(job: Job, a: SearchAlert): boolean {
+  if (!jobInArea(job, a.country, a.city, true)) return false;
+  if (a.cat && job.category !== a.cat) return false;
+  const q = a.q.trim().toLowerCase();
+  return !q || `${job.title} ${job.organization} ${job.cities.join(' ')}`.toLowerCase().includes(q);
+}
+
+/** A short name for a saved search: "driver • Sharjah". */
+export function searchLabel(a: SearchAlert, catLabel: (c: string) => string): string {
+  return [a.q.trim(), a.cat ? catLabel(a.cat) : '', a.city ?? ''].filter(Boolean).join(' • ');
+}
+
+/** "Alert me for this search": one notification per saved search that has new jobs. */
+export async function notifySearchAlerts(fresh: Job[]): Promise<void> {
+  const { searchAlerts, lang, addAlert } = useApp.getState();
+  if (!searchAlerts.length || !fresh.length || !(await notificationsAllowed())) return;
+  for (const a of searchAlerts) {
+    const hits = fresh.filter((j) => searchMatches(j, a));
+    if (!hits.length) continue;
+    const name = searchLabel(a, (c) => translate(lang, `cat.${c}` as 'cat.driver'));
+    const title = `🔎 ${hits.length} ${translate(lang, 'notifTitleMany')}: ${name}`;
+    const body = hits.slice(0, 4).map((j) => `• ${j.title}`).join('\n');
+    const jobIds = hits.slice(0, 50).map((j) => j.id);
+    const data = hits.length === 1 ? { jobId: hits[0]!.id } : { jobIds: jobIds.join(',') };
+    addAlert({ id: `search-${a.id}-${Date.now()}`, title, body, ...(hits.length === 1 ? { jobId: hits[0]!.id } : { jobIds }), at: Date.now() });
+    await Notifications.scheduleNotificationAsync({
+      content: { title, body, data },
+      trigger: Platform.OS === 'android' ? { channelId: CHANNEL } : null,
+    }).catch(() => {});
   }
 }
 

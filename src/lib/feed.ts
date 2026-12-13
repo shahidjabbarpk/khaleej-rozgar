@@ -1,6 +1,7 @@
 import { FEED_URLS } from './config';
 import { fetchActivePosts } from './community';
 import { detectOnDevice, shouldDetectOnPhone } from './detect';
+import { notifySearchAlerts } from './notify';
 import { useApp } from './store';
 import type { Feed, Job } from './types';
 
@@ -75,7 +76,12 @@ export function refreshJobs(): Promise<RefreshResult> {
       const fresh = ingest({ updatedAt: new Date().toISOString(), jobs: [...(await postsP), ...merged] });
       return { fresh, via: 'device' as const, phoneOnly: feedJobs(fresh) };
     }
-  })().finally(() => {
+  })().then((r) => {
+    // saved searches ("Alert me for this search") are checked on the phone after every refresh,
+    // foreground or background; a huge 'fresh' list is a first download, not new jobs
+    if (r.fresh.length < 1500) notifySearchAlerts(r.fresh).catch(() => {});
+    return r;
+  }).finally(() => {
     inflight = null;
     useApp.getState().set({ syncing: false });
   });

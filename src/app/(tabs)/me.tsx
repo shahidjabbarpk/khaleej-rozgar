@@ -54,6 +54,7 @@ export default function Me() {
         )}
 
         <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border, marginTop: 12 }]}>
+          <LinkRow icon="plus-circle" label={t('postJob')} onPress={() => router.push('/post')} />
           <LinkRow icon="heart" label={t('savedJobs')} value={savedCount ? String(savedCount) : undefined} onPress={() => router.navigate('/saved')} />
           <LinkRow icon="account-hard-hat" label={t('findWorkers')} onPress={() => router.push('/workers')} />
           <LinkRow icon="file-account" label={t('cvMaker')} onPress={() => router.push('/cv')} />

@@ -5,7 +5,7 @@ import seed from '../data/seed.json';
 import { isStale } from './format';
 import { Storage } from './kv';
 import type { Lang } from './i18n';
-import type { AlertItem, Category, Country, Feed, Job, Profile } from './types';
+import type { AlertItem, Category, Country, Feed, Job, Profile, SearchAlert } from './types';
 import type { CvData } from './cv';
 
 export const ALL_CATEGORIES: Category[] = ['driver', 'construction', 'cleaning', 'hotel', 'security', 'sales', 'office',
@@ -27,6 +27,7 @@ interface AppState {
   translateOnMobile: boolean; // allow 30 MB ML Kit packs on mobile data
   alertCategories: Category[];
   myKeywords: string[];       // own job types typed in "My job types" (e.g. "warehouse"): My jobs = titles with these words
+  searchAlerts: SearchAlert[]; // "Alert me for this search" on the jobs list (max 5)
   subscribedTopics: string[]; // FCM topics this device is in now
   alertHistory: AlertItem[];
   country: Country | null;    // picked in onboarding; null = all Gulf
@@ -76,6 +77,7 @@ export const useApp = create<AppState>()(
       translateOnMobile: false,
       alertCategories: [...ALL_CATEGORIES],
       myKeywords: [],
+      searchAlerts: [],
       subscribedTopics: [],
       alertHistory: [],
       country: null,

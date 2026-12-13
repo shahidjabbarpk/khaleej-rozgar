@@ -390,4 +390,12 @@ export const ps: Partial<Record<Key, string>> = {
   searchWorkers: 'نوم، کار، ښار ولټوئ…',
   typeYourWork: 'خپل کار ولیکئ، لکه warehouse',
   onlyJobsWith: 'یوازې د \'{x}\' دندې وښایاست',
+  jobsForYou: 'ستاسو لپاره دندې',
+  popularTypes: 'مشهور کارونه',
+  hiringTitle: 'کارکوونکي غواړئ؟ وړیا دنده خپره کړئ',
+  hiringHint: 'کارګمارونکي او دوکانداران: ۳ اسانه ګامونه',
+  alertThisSearch: 'د دې لټون خبرتیا راکړئ',
+  alertThisSearchHint: 'کله چې له دې لټون سره سمه نوې دنده راشي خبرتیا',
+  searchAlerts: 'زما د لټون خبرتیاوې',
+  moreWays: 'د دندې موندلو نورې لارې',
 };

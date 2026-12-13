@@ -39,6 +39,11 @@ test('category from title', () => {
   assert.equal(categorize('QHSE Coordinator - Logistics'), 'security');
   assert.equal(categorize('Firefighter'), 'security');
   assert.equal(categorize('Security Guard'), 'security');
+  // IT / office "delivery" roles are not riders
+  assert.equal(categorize('Delivery Rider'), 'delivery');
+  assert.equal(categorize('IT Delivery Lead - Infrastructure & Cloud'), 'it');
+  assert.equal(categorize('Agile Delivery Lead- IT Business Platform'), 'it');
+  assert.notEqual(categorize('Service Delivery Manager'), 'delivery');
   // blue-collar titles that used to fall into 'other'
   assert.equal(categorize('Factory Helper'), 'factory');
   assert.equal(categorize('Heavy-Lift Rigger'), 'construction');
