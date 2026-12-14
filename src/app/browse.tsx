@@ -27,19 +27,30 @@ export default function Browse() {
   const kind = by === 'category' || by === 'city' ? by : 'country';
   const title = t(kind === 'category' ? 'jobsByCategory' : kind === 'city' ? 'jobsByCity' : 'jobsByCountry');
 
+  // every count in ONE pass over the jobs (was one pass per country / city / type)
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    const add = (k: string) => m.set(k, (m.get(k) ?? 0) + 1);
+    for (const j of listed) {
+      add(`c:${j.country}`);
+      for (const city of j.cities) add(`t:${j.country}:${city}`);
+      if (jobInArea(j, myCountry, null)) add(`k:${j.category}`);
+    }
+    return m;
+  }, [listed, myCountry]);
+
   const groups = useMemo((): { title?: string; rows: Row[] }[] => {
     if (kind === 'country') {
       return [{ rows: COUNTRIES.map((cc) => ({
         key: cc, label: t('jobsIn').replace('{x}', countryName(cc, lang)), flag: COUNTRY_META[cc].flag,
-        n: listed.filter((j) => j.country === cc).length, go: () => router.push({ pathname: '/jobs', params: { cc } }),
+        n: counts.get(`c:${cc}`) ?? 0, go: () => router.push({ pathname: '/jobs', params: { cc } }),
       })) }];
     }
     if (kind === 'category') {
-      const inArea = listed.filter((j) => jobInArea(j, myCountry, null));
       return [{ title: myCountry ? `${COUNTRY_META[myCountry].flag}  ${countryName(myCountry, lang)}` : undefined,
         rows: ALL_CATEGORIES.map((k) => ({
           key: k, label: t(`cat.${k}`), icon: CATEGORY_META[k].icon as IconName, iconColor: CATEGORY_META[k].colors[0],
-          n: inArea.filter((j) => j.category === k).length, go: () => router.push({ pathname: '/jobs', params: { cat: k } }),
+          n: counts.get(`k:${k}`) ?? 0, go: () => router.push({ pathname: '/jobs', params: { cat: k } }),
         })).filter((r) => r.n > 0).sort((a, b) => b.n - a.n) }];
     }
     // cities, the user's country first
@@ -48,11 +59,11 @@ export default function Browse() {
       title: `${COUNTRY_META[cc].flag}  ${t('jobsIn').replace('{x}', countryName(cc, lang))}`,
       rows: CITIES[cc].map((city) => ({
         key: `${cc}-${city}`, label: t('jobsIn').replace('{x}', city),
-        n: listed.filter((j) => j.country === cc && j.cities.includes(city)).length,
+        n: counts.get(`t:${cc}:${city}`) ?? 0,
         go: () => router.push({ pathname: '/jobs', params: { cc, city } }),
       })).filter((r) => r.n > 0).sort((a, b) => b.n - a.n),
     })).filter((g) => g.rows.length);
-  }, [kind, listed, myCountry, lang, t]);
+  }, [kind, counts, myCountry, lang, t]);
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>

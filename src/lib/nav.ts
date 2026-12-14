@@ -4,7 +4,7 @@ import { BackHandler, InteractionManager } from 'react-native';
 
 /**
  * One tap = one screen. When a page opened slowly, people tapped again and the same page was pushed
- * twice - then Back had to be pressed two times. Any push within 800 ms of the last one is ignored.
+ * twice - then Back had to be pressed two times. The same page pushed again within 800 ms is ignored.
  * Installed once from the root layout; every router.push in the app goes through it.
  */
 export function guardDoublePush() {
@@ -12,10 +12,15 @@ export function guardDoublePush() {
   if (r.__guarded) return;
   const push = r.push.bind(router);
   let last = 0;
+  let lastTo = '';
   r.push = (...a: unknown[]) => {
     const now = Date.now();
-    if (now - last < 800) return;
+    // only the SAME page again is a double tap; a different page (city list -> a city) opens at once,
+    // otherwise a quick next tap was swallowed and needed a second tap
+    const to = JSON.stringify(a[0] ?? '');
+    if (to === lastTo && now - last < 800) return;
     last = now;
+    lastTo = to;
     return push(...a);
   };
   r.__guarded = true;

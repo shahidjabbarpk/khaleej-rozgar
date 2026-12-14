@@ -1,5 +1,5 @@
 import { useNetworkState } from 'expo-network';
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Dropdown } from '@/components/Dropdown';
 import { CountryButton, Hero } from '@/components/Header';
@@ -77,10 +77,12 @@ export default function Jobs() {
   const net = useNetworkState();
   const offline = net.isConnected === false;
 
+  // typing stays smooth: the list filters with the search text a moment behind the keyboard
+  const qd = useDeferredValue(q);
   const list = useMemo(() => {
     if (!ready) return [];
     if (ids) return sortJobs(jobs.filter((j) => ids.has(j.id)), 'newest');
-    const s = q.trim().toLowerCase();
+    const s = qd.trim().toLowerCase();
     // a search or a "From" pick looks at ALL sources (company sites, govt, posted in app); otherwise the
     // normal list = company + posted jobs (govt has its own tab)
     const base = s || from ? newestAll(jobs).filter((j) => !isStale(j) && (!from || fromOf(j) === from)) : newestListed(jobs);
@@ -91,7 +93,7 @@ export default function Jobs() {
       && jobAgeDays(j) <= (age ? Number(age) : MAX_JOB_AGE_DAYS)
       && (!elig || j.eligibility === elig || (elig === 'anyone' && j.eligibility === 'unknown'))
       && (!s || `${j.title} ${j.organization} ${j.cities.join(' ')} ${t(`cat.${j.category}`)}`.toLowerCase().includes(s)));
-  }, [ready, ids, jobs, q, cat, elig, from, country, city, age, scope, hasMine, mine, t]);
+  }, [ready, ids, jobs, qd, cat, elig, from, country, city, age, scope, hasMine, mine, t]);
   const newCount = useMemo(() => list.filter((j) => isNew(j)).length, [list]);
 
   const filtered = !!(q || cat || elig || from || city || age !== '30');
