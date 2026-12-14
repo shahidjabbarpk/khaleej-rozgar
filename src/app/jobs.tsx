@@ -11,6 +11,7 @@ import { BottomBanner } from '@/lib/ads';
 import { refreshJobs } from '@/lib/feed';
 import { isNew, isStale, jobAgeDays, MAX_JOB_AGE_DAYS, mineMatcher, newestAll, newestListed, sortJobs } from '@/lib/format';
 import { setupNotifications } from '@/lib/notify';
+import { track } from '@/lib/analytics';
 import { goBack, useAfterTransition, useBackToHome } from '@/lib/nav';
 import { useI18n } from '@/lib/i18n';
 import { CITIES, jobInArea } from '@/lib/places';
@@ -106,6 +107,7 @@ export default function Jobs() {
     if (!on) return setApp({ searchAlerts: searchAlerts.filter((a) => a !== alertOf) });
     const a = { id: `${Date.now()}`, q: typed, cat, country, city };
     setApp({ searchAlerts: [a, ...searchAlerts].slice(0, 5) });
+    track('alert_created', { kind: 'search', cat: cat ?? '', has_word: !!typed });
     setupNotifications(true).catch(() => {});
   };
   const header = (

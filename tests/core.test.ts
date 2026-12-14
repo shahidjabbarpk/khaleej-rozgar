@@ -93,3 +93,15 @@ test('expired or very old jobs are dropped', async () => {
   assert.equal(isStale({ ...base, postedDate: '2026-06-01', lastDate: '2027-01-10' }, now), false, 'old post, still open');
   assert.equal(isStale({ ...base, postedDate: '2026-12-01' }, now), false);
 });
+
+test('job-alert digest: 4 h apart, max 3 a day', () => {
+  // the rule only (notify.ts imports native modules, so the same numbers are checked here)
+  const GAP = 4 * 3_600_000, MAX = 3;
+  const due = (sent: number[], now: number) => sent.filter((t) => now - t < 86_400_000).length < MAX && now - Math.max(0, ...sent) >= GAP;
+  const h = 3_600_000, now = Date.parse('2026-12-15T12:00:00Z');
+  assert.equal(due([], now), true);
+  assert.equal(due([now - 2 * h], now), false, 'too soon');
+  assert.equal(due([now - 5 * h], now), true);
+  assert.equal(due([now - 13 * h, now - 9 * h, now - 5 * h], now), false, '3 already today');
+  assert.equal(due([now - 30 * h, now - 26 * h, now - 5 * h], now), true, 'old ones do not count');
+});

@@ -67,6 +67,14 @@ export function ago(job: Job, now = Date.now()): string {
   return `${Math.round(mins / 1440)}d`;
 }
 
+/** "Posted 3 days ago" style text, the same on every card (t = the i18n function). */
+export function postedAgo(job: Job, t: (k: never) => string, now = Date.now()): string {
+  const v = ago(job, now);
+  const n = parseInt(v, 10);
+  const key = v.endsWith('m') ? 'agoMins' : v.endsWith('h') ? (n === 1 ? 'agoHour' : 'agoHours') : n === 1 ? 'agoDay' : 'agoDays';
+  return (t(key as never) as string).replace('{n}', String(n));
+}
+
 export function initials(name: string): string {
   return name
     .replace(/\b(of|the|and|for|&|llc|co)\b/gi, '')
@@ -148,3 +156,4 @@ export function newestListed(jobs: Job[]): Job[] {
   }
   return r;
 }
+

@@ -211,7 +211,7 @@ export function EmptyState({ icon, title, hint, action }: { icon: IconName; titl
 }
 
 /** "Who can apply" label: Locals only / Expats welcome / Visa provided / Everyone (also when the feed does not say). */
-export function EligibilityTag({ job }: { job: Job }) {
+export function EligibilityTag({ job, label }: { job: Job; label?: boolean }) {
   const c = useTheme();
   const { t, tf } = useI18n();
   const e = job.eligibility;
@@ -220,7 +220,7 @@ export function EligibilityTag({ job }: { job: Job }) {
   return (
     <View style={[styles.catPill, { backgroundColor: col + '18', borderColor: col + '33' }]}>
       <Icon name={icon} size={11} color={col} />
-      <Text style={[styles.catPillText, tf('bold'), { color: col }]} numberOfLines={1}>{t(`elig.${e}`)}</Text>
+      <Text style={[styles.catPillText, tf('bold'), { color: col }]} numberOfLines={1}>{label ? `${t('whoCanApply')}: ` : ''}{t(`elig.${e}`)}</Text>
     </View>
   );
 }

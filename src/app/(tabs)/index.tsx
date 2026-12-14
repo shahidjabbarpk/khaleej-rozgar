@@ -8,7 +8,7 @@ import { CountryButton } from '@/components/Header';
 import { JobCard } from '@/components/JobCard';
 import { JobTypePicker, JobTypeSheet, useMyTypesLabel } from '@/components/JobTypePicker';
 import { Icon, type IconName, OrgAvatar, Tap, useStatusBar } from '@/components/ui';
-import { ago, isNew, mineMatcher, newestListed } from '@/lib/format';
+import { isNew, mineMatcher, newestListed, postedAgo } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { CITIES, jobInArea } from '@/lib/places';
 import { ALL_CATEGORIES, useApp } from '@/lib/store';
@@ -183,12 +183,12 @@ function Section({ title, action, onAction }: { title: string; action?: string; 
 /** A small side-scroll card: logo, title, company, city and age. */
 function MiniCard({ job }: { job: Job }) {
   const c = useTheme();
-  const { tf } = useI18n();
+  const { t, tf } = useI18n();
   return (
     <Tap onPress={() => router.push(`/job/${job.id}`)} scaleTo={0.97} style={[styles.mini, { backgroundColor: c.card, borderColor: c.border }]}>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <OrgAvatar job={job} size={32} />
-        <Text style={[tf(), { color: c.faint, fontSize: 12, flex: 1, textAlign: 'right' }]}>{ago(job)}</Text>
+        <Text style={[tf(), { color: c.faint, fontSize: 12, flex: 1, textAlign: 'right' }]} numberOfLines={1}>{postedAgo(job, t as never)}</Text>
       </View>
       <Text style={[tf('bold'), { color: c.text, fontSize: 14, marginTop: 8, lineHeight: 19 }]} numberOfLines={2}>{job.title}</Text>
       <Text style={[tf(), { color: c.sub, fontSize: 12.5, marginTop: 2 }]} numberOfLines={1}>{job.organization}</Text>

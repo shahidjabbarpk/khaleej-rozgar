@@ -115,6 +115,28 @@ const stripHtml = (s: string) =>
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
 
+/**
+ * Plain, readable description text: job boards send bits of HTML (<b>driver</b>, &amp;, <br>).
+ * Inline tags vanish without leaving gaps, block tags become line breaks, entities are decoded.
+ */
+export function cleanText(s: string | undefined): string | undefined {
+  if (!s) return s;
+  const out = s
+    .replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<\/?(b|i|u|em|strong|span|a|font|small|mark)\b[^>]*>/gi, '')
+    .replace(/<(br|\/p|\/div|\/li|\/h\d)[^>]*>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '• ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;|&rsquo;|&lsquo;/g, "'")
+    .replace(/&ldquo;|&rdquo;/g, '"').replace(/&ndash;|&mdash;/g, '-').replace(/&hellip;/g, '...')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  return out || undefined;
+}
+
+/** The job board only sent the start of the text ("... ."): the full description is on its page. */
+export const isTextCut = (s: string | undefined) => !!s && /(\.\.\.|…)\s*$/.test(s.trim());
+
 export const snippet = (html: string | undefined, max = 1500) => (html ? stripHtml(html).slice(0, max) : undefined);
 
 const isoDay = (s?: string | null) => (s && !Number.isNaN(Date.parse(s)) ? new Date(s).toISOString().slice(0, 10) : undefined);
@@ -136,7 +158,7 @@ export function make(p: {
     eligibility: p.eligibility ?? eligibilityFrom(`${p.title} ${p.description ?? ''}`),
     url: p.url,
     applyUrl: p.url,
-    description: p.description,
+    description: cleanText(p.description),
     postedDate: p.postedDate,
     jobType: p.jobType,
     logo: p.logo,

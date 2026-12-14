@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { adOnJobOpen } from '@/lib/ads';
-import { ago, isNew, prettyDate } from '@/lib/format';
+import { isNew, postedAgo, prettyDate } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { jobSaveToggled } from '@/lib/engagement';
 import { COUNTRY_META } from '@/lib/places';
@@ -59,7 +59,8 @@ function JobCardBase({ job }: { job: Job }) {
 
       <View style={styles.tags}>
         <Tag icon="map-marker-outline" label={place} />
-        <EligibilityTag job={job} />
+        {/* only when the advert really says who can apply (unknown is not shown as 'Everyone') */}
+        {job.eligibility !== 'unknown' && <EligibilityTag job={job} label />}
         {!!job.salary && <Tag icon="cash" label={job.salary} tint={c.ok} />}
         {!!job.jobType && <Tag icon="clock-outline" label={job.jobType} />}
       </View>
@@ -67,7 +68,7 @@ function JobCardBase({ job }: { job: Job }) {
       <View style={[styles.divider, { backgroundColor: c.border }]} />
       <View style={styles.bottom}>
         {job.lastDate ? <DeadlineBadge job={job} /> : (
-          <Text style={[styles.date, { color: c.faint }]}>{t('posted')} {ago(job)}</Text>
+          <Text style={[styles.date, { color: c.faint }]}>{postedAgo(job, t as never)}</Text>
         )}
         <Text style={[styles.date, { color: c.faint }]}>
           {job.lastDate ? `${t('lastDate')}: ${prettyDate(job.lastDate)}` : t(`src.${job.source}`)}

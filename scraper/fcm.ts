@@ -40,7 +40,7 @@ export function serviceAccount(): ServiceAccount | null {
   }
 }
 
-export interface Push { topic: string; title: string; body: string; data: Record<string, string>; channel: string }
+export interface Push { topic: string; title: string; body: string; data: Record<string, string>; channel: string; tag?: string }
 
 export async function sendPush(sa: ServiceAccount, p: Push): Promise<void> {
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
@@ -54,7 +54,7 @@ export async function sendPush(sa: ServiceAccount, p: Push): Promise<void> {
         android: {
           priority: 'high',
           ttl: '86400s',
-          notification: { channel_id: p.channel, color: '#0B6E4F', icon: 'notification_icon', tag: p.data.jobId ?? p.topic },
+          notification: { channel_id: p.channel, color: '#0B6E4F', icon: 'notification_icon', tag: p.tag ?? p.data.jobId ?? p.topic },
         },
       },
     }),

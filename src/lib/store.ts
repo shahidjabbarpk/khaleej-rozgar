@@ -28,6 +28,8 @@ interface AppState {
   alertCategories: Category[];
   myKeywords: string[];       // own job types typed in "My job types" (e.g. "warehouse"): My jobs = titles with these words
   searchAlerts: SearchAlert[]; // "Alert me for this search" on the jobs list (max 5)
+  digestPending: { id: string; title: string }[]; // matched new jobs waiting for the next job-alert digest
+  digestSent: number[]; // when the last job-alert digests went out (max 3 a day, 4 h apart)
   subscribedTopics: string[]; // FCM topics this device is in now
   alertHistory: AlertItem[];
   country: Country | null;    // picked in onboarding; null = all Gulf
@@ -78,6 +80,8 @@ export const useApp = create<AppState>()(
       alertCategories: [...ALL_CATEGORIES],
       myKeywords: [],
       searchAlerts: [],
+      digestPending: [],
+      digestSent: [],
       subscribedTopics: [],
       alertHistory: [],
       country: null,

@@ -58,36 +58,51 @@ export function matchesAlerts(job: Job): boolean {
   return alertCategories.includes(job.category);
 }
 
+/** Job alerts come as a digest: at least 4 hours apart and at most 3 a day, one notification each. */
+export const DIGEST_GAP_MS = 4 * 3_600_000;
+export const DIGEST_MAX_PER_DAY = 3;
+
+/** True when a digest may go out now (pure, for tests). */
+export function digestDue(sent: number[], now = Date.now()): boolean {
+  const today = sent.filter((t) => now - t < 86_400_000);
+  const last = Math.max(0, ...sent);
+  return today.length < DIGEST_MAX_PER_DAY && now - last >= DIGEST_GAP_MS;
+}
+
+/** Add matched jobs to the waiting digest, then send it if it is due. */
+async function queueDigest(jobs: Job[]): Promise<void> {
+  const { digestPending, set } = useApp.getState();
+  const have = new Set(digestPending.map((x) => x.id));
+  const add = jobs.filter((j) => !have.has(j.id)).map((j) => ({ id: j.id, title: j.title }));
+  if (add.length) set({ digestPending: [...add, ...digestPending].slice(0, 60) });
+  await flushDigest();
+}
+
+/** One notification + ONE alert-center entry for everything waiting, when the 4 h / 3-a-day rule allows. */
+export async function flushDigest(now = Date.now()): Promise<void> {
+  const { digestPending, digestSent, notify, lang, addAlert, set } = useApp.getState();
+  if (!notify || !digestPending.length || !digestDue(digestSent, now) || !(await notificationsAllowed())) return;
+  const one = digestPending.length === 1 ? digestPending[0]! : null;
+  const title = one ? `🆕 ${one.title}` : `🔔 ${digestPending.length} ${translate(lang, 'notifTitleMany')}`;
+  const body = one ? translate(lang, 'notifTapToSee') : digestPending.slice(0, 4).map((j) => `• ${j.title}`).join('\n');
+  const jobIds = digestPending.map((j) => j.id);
+  addAlert({ id: `digest-${now}`, title, body, ...(one ? { jobId: one.id } : { jobIds }), at: now });
+  set({ digestPending: [], digestSent: [...digestSent.filter((t) => now - t < 86_400_000), now] });
+  await Notifications.scheduleNotificationAsync({
+    content: { title, body, data: one ? { jobId: one.id } : { jobIds: jobIds.join(',') } },
+    trigger: Platform.OS === 'android' ? { channelId: CHANNEL } : null,
+  }).catch(() => {});
+}
+
 /**
- * Local alerts for jobs this phone found itself (background task). Jobs from the hourly feed /
- * the Worker arrive as FCM topic pushes instead, so `skip` holds those ids to avoid doubles.
+ * Local alerts for jobs this phone found itself (background task). Jobs from the feed / the Worker
+ * arrive as FCM topic digests instead, so `skip` holds those ids to avoid doubles.
  */
 export async function notifyNewJobs(jobs: Job[], skip: Set<string> = new Set()): Promise<void> {
-  const { notify, lang, addAlert } = useApp.getState();
-  if (!notify) return;
+  if (!useApp.getState().notify) return;
   const wanted = jobs.filter((j) => matchesAlerts(j) && !skip.has(j.id));
-  if (!wanted.length || !(await notificationsAllowed())) return;
-  const channelId = (j: Job) => (j.sector === 'govt' ? 'govt-jobs' : CHANNEL);
-  if (wanted.length <= 3) {
-    for (const j of wanted) {
-      const title = `🆕 ${j.title}`;
-      const body = `${j.organization}${j.cities[0] ? ` • ${j.cities[0]}` : ''}`;
-      addAlert({ id: j.id, title, body, jobId: j.id, at: Date.now() });
-      await Notifications.scheduleNotificationAsync({
-        content: { title, body, data: { jobId: j.id } },
-        trigger: Platform.OS === 'android' ? { channelId: channelId(j) } : null,
-      });
-    }
-  } else {
-    const title = `🔔 ${wanted.length} ${translate(lang, 'notifTitleMany')}`;
-    const body = wanted.slice(0, 4).map((j) => `• ${j.title}`).join('\n');
-    const jobIds = wanted.slice(0, 50).map((j) => j.id);
-    addAlert({ id: `many-${Date.now()}`, title, body, jobIds, at: Date.now() });
-    await Notifications.scheduleNotificationAsync({
-      content: { title, body, data: { jobIds: jobIds.join(',') } },
-      trigger: Platform.OS === 'android' ? { channelId: CHANNEL } : null,
-    });
-  }
+  if (wanted.length) await queueDigest(wanted);
+  else await flushDigest();
 }
 
 /** Same rule as the jobs list: area (strict), job type, and the typed words in title / company / city. */
@@ -103,27 +118,15 @@ export function searchLabel(a: SearchAlert, catLabel: (c: string) => string): st
   return [a.q.trim(), a.cat ? catLabel(a.cat) : '', a.city ?? ''].filter(Boolean).join(' • ');
 }
 
-/** "Alert me for this search": one notification per saved search that has new jobs. */
+/** "Alert me for this search" + own typed job types: their new jobs join the job-alert digest. */
 export async function notifySearchAlerts(fresh: Job[]): Promise<void> {
-  const { searchAlerts, myKeywords, country, city, notify, lang, addAlert } = useApp.getState();
+  const { searchAlerts, myKeywords, country, city, notify } = useApp.getState();
   // own typed job types ("warehouse") alert like saved searches, in the user's own country / city
   const wordAlerts: SearchAlert[] = notify ? myKeywords.map((w) => ({ id: `w-${w}`, q: w, cat: null, country, city })) : [];
   const all = [...searchAlerts, ...wordAlerts];
-  if (!all.length || !fresh.length || !(await notificationsAllowed())) return;
-  for (const a of all) {
-    const hits = fresh.filter((j) => searchMatches(j, a));
-    if (!hits.length) continue;
-    const name = searchLabel(a, (c) => translate(lang, `cat.${c}` as 'cat.driver'));
-    const title = `🔎 ${hits.length} ${translate(lang, 'notifTitleMany')}: ${name}`;
-    const body = hits.slice(0, 4).map((j) => `• ${j.title}`).join('\n');
-    const jobIds = hits.slice(0, 50).map((j) => j.id);
-    const data = hits.length === 1 ? { jobId: hits[0]!.id } : { jobIds: jobIds.join(',') };
-    addAlert({ id: `search-${a.id}-${Date.now()}`, title, body, ...(hits.length === 1 ? { jobId: hits[0]!.id } : { jobIds }), at: Date.now() });
-    await Notifications.scheduleNotificationAsync({
-      content: { title, body, data },
-      trigger: Platform.OS === 'android' ? { channelId: CHANNEL } : null,
-    }).catch(() => {});
-  }
+  const hits = all.length ? fresh.filter((j) => all.some((a) => searchMatches(j, a))) : [];
+  if (hits.length) await queueDigest(hits);
+  else await flushDigest();
 }
 
 /** Local reminders at 9 AM Gulf time, 3 days and 1 day before the last date. False if both are past. */

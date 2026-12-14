@@ -106,15 +106,13 @@ async function found(req, env) {
 
   const now = Date.now();
   const fresh = [];
+  // Job alerts are a 3-a-day digest sent by the feed builder: a find is only stored here (NOT marked
+  // as pushed in `seen`), the next feed run adds it and the next digest announces it.
   for (const j of list) {
-    const r = await env.DB.prepare('INSERT OR IGNORE INTO seen (id, first_seen) VALUES (?, ?)').bind(j.id, now).run();
-    if (r.meta?.changes) {
-      fresh.push(j);
-      await env.DB.prepare('INSERT OR REPLACE INTO finds (id, job, at) VALUES (?, ?, ?)').bind(j.id, JSON.stringify(j), now).run();
-    }
+    const r = await env.DB.prepare('INSERT OR IGNORE INTO finds (id, job, at) VALUES (?, ?, ?)').bind(j.id, JSON.stringify(j), now).run();
+    if (r.meta?.changes) fresh.push(j);
   }
-  const pushes = fresh.length ? await pushJobs(env, fresh) : 0;
-  return json({ accepted: list.length, fresh: fresh.length, pushes });
+  return json({ accepted: list.length, fresh: fresh.length, pushes: 0 });
 }
 
 async function rateOk(env, key, add) {

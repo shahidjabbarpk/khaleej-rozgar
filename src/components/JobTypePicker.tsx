@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { track } from '@/lib/analytics';
 import { useI18n } from '@/lib/i18n';
 import { syncTopics } from '@/lib/push';
 import { categorize } from '@/lib/sources';
@@ -141,6 +142,7 @@ export function JobTypePicker({ visible, onClose, onSaved, title, saveLabel }: {
     // only own words picked: types go back to "all" (alerts keep every type), My jobs uses the words
     useApp.getState().set({ alertCategories: picked.length ? picked : [...ALL_CATEGORIES], myKeywords: words });
     syncTopics().catch(() => {});
+    track('alert_created', { kind: 'job_types', types: picked.length, words: words.length });
     onSaved();
   };
 

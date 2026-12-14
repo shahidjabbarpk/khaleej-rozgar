@@ -60,7 +60,7 @@
 "elig.expats": "Tumatanggap ng expat",
 "elig.visa": "May visa",
 "elig.anyone": "Kahit sino puwedeng mag-apply",
-"elig.unknown": "Hindi nakasaad",
+"elig.unknown": "Hindi nakasaad sa anunsyo",
 "src.dubaicareers": "Gobyerno ng Dubai",
 "src.greenhouse": "Website ng kumpanya",
 "src.lever": "Website ng kumpanya",
@@ -397,5 +397,14 @@
 "moreWays": "Iba pang paraan para maghanap ng trabaho",
 "authNetwork": "Hindi maabot ang login server. Tingnan ang internet at subukang muli.",
 "authPlayServices": "Wala o luma ang Google Play services sa phone na ito. I-update ito, o gumamit ng email.",
-"authRecentLogin": "Para sa seguridad, mag-log out, mag-log in muli, saka subukan ulit."
+"authRecentLogin": "Para sa seguridad, mag-log out, mag-log in muli, saka subukan ulit.",
+"readMore": "Magbasa pa",
+"readLess": "Ipakita nang mas kaunti",
+"fullDescOnSite": "Simula lang ng paglalarawan ang ibinigay ng site na ito. Buksan ang buong anunsyo",
+"agoMins": "{n} minuto ang nakalipas",
+"agoHour": "1 oras ang nakalipas",
+"agoHours": "{n} oras ang nakalipas",
+"agoDay": "1 araw ang nakalipas",
+"agoDays": "{n} araw ang nakalipas",
+"notifTapToSee": "Bagong trabaho para sa iyo. I-tap para makita."
 }

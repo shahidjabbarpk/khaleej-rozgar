@@ -16,6 +16,10 @@ import { prettyDate, safeUrl, toIntl } from '@/lib/format';
 import { goBack } from '@/lib/nav';
 import { useI18n } from '@/lib/i18n';
 import { scheduleDeadlineReminder } from '@/lib/notify';
+import { cleanText, isTextCut } from '@/lib/sources';
+
+/** The site the advert is on, e.g. careers.example.com (shown so the source is clear before tapping). */
+const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 import { COUNTRY_META, countryName } from '@/lib/places';
 import { useApp } from '@/lib/store';
 import { font, useTheme } from '@/lib/theme';
@@ -125,11 +129,11 @@ export default function JobDetail() {
           {!!job.jobType && <Row icon="clock-outline" label={t('jobType')} value={job.jobType} />}
           <Row icon="calendar" label={t('posted')} value={prettyDate(job.postedDate ?? job.firstSeen)} />
           {!!job.lastDate && <Row icon="calendar-alert" label={t('lastDate')} value={prettyDate(job.lastDate)} />}
-          <Row icon="web" label={t('source')} value={t(`src.${job.source}`)} />
+          <Row icon="web" label={t('source')} value={isPost ? t(`src.${job.source}`) : `${t(`src.${job.source}`)} – ${hostOf(applyUrl)}`} />
           {!!job.lastDate && <View style={{ marginTop: 6 }}><DeadlineBadge job={job} /></View>}
         </View>
 
-        {!!job.description && <Description job={job} />}
+        {!!job.description && <Description job={job} onFull={isPost ? undefined : apply} />}
 
         <InlineBanner />
 
@@ -227,7 +231,7 @@ function Action({ icon, label, color, onPress }: { icon: IconName; label: string
 }
 
 /** Description with on-device translation ("Auto-translated" label + Show original toggle). */
-function Description({ job }: { job: Job }) {
+function Description({ job, onFull }: { job: Job; onFull?: () => void }) {
   const c = useTheme();
   const { t, tf, lang } = useI18n();
   const mobileData = useApp((s) => s.translateOnMobile);
@@ -235,7 +239,13 @@ function Description({ job }: { job: Job }) {
   const [out, setOut] = useState<string | null>(null);
   const [showOut, setShowOut] = useState(true);
   const [busy, setBusy] = useState(false);
-  const text = useMemo(() => `${job.title}\n\n${job.description ?? ''}`, [job]);
+  // readable text (old saved jobs may still carry HTML bits), first lines + "Read more"
+  const body = useMemo(() => cleanText(job.description) ?? '', [job.description]);
+  const cut = isTextCut(body);
+  const [open, setOpen] = useState(false);
+  // long enough to fold: about 8 lines (length / line breaks); on Android the real line count also counts
+  const [long, setLong] = useState(() => body.length > 420 || body.split('\n').length > 8);
+  const text = useMemo(() => `${job.title}\n\n${body}`, [job.title, body]);
 
   useEffect(() => {
     if (translationAvailable()) detectLanguage(text).then(setSrc).catch(() => {});
@@ -246,7 +256,7 @@ function Description({ job }: { job: Job }) {
   const run = async (sourceLang: string) => {
     setBusy(true);
     try {
-      setOut(await translateText(job.id, job.description ?? '', sourceLang, lang));
+      setOut(await translateText(job.id, body, sourceLang, lang));
       setShowOut(true);
     } catch {
       Alert.alert(t('translateFailed'));
@@ -288,15 +298,32 @@ function Description({ job }: { job: Job }) {
           <Text style={[tf(), { color: c.warn, fontSize: 12, marginTop: 2 }]}>{t('translateWarn')}</Text>
         </View>
       )}
-      <Text style={[styles.desc, { color: c.text }, !!out && showOut && tf()]} selectable>
-        {out && showOut ? out : job.description}
+      <Text style={[styles.desc, { color: c.text }, !!out && showOut && tf()]} selectable
+        numberOfLines={open ? undefined : 8}
+        onTextLayout={(e) => { if (!open && e.nativeEvent.lines.length >= 8) setLong(true); }}>
+        {out && showOut ? out : body}
       </Text>
+      {long && (
+        <Tap onPress={() => setOpen(!open)} style={styles.more} accessibilityLabel={t(open ? 'readLess' : 'readMore')}>
+          <Text style={[tf('bold'), { color: c.primary, fontSize: 14 }]}>{t(open ? 'readLess' : 'readMore')}</Text>
+          <Icon name={open ? 'chevron-up' : 'chevron-down'} size={18} color={c.primary} />
+        </Tap>
+      )}
+      {/* the job board only gave the first lines: say so, and open the full advert */}
+      {cut && !!onFull && (
+        <Tap onPress={onFull} style={[styles.fullBtn, { backgroundColor: c.primarySoft }]}>
+          <Icon name="open-in-new" size={17} color={c.primary} />
+          <Text style={[tf('bold'), { color: c.primary, fontSize: 13.5, flex: 1 }]}>{t('fullDescOnSite')}</Text>
+        </Tap>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  more: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingVertical: 8, minHeight: 44 },
+  fullBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 12, marginTop: 8, minHeight: 44 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   topTitle: { flex: 1, fontSize: 17 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

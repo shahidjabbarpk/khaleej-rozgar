@@ -20,6 +20,11 @@ const COUNTRY_EN: Record<string, string> = { sa: 'Saudi Arabia', ae: 'UAE', qa: 
 const OUT = 'data/jobs.json';
 const META = 'data/meta.json';
 const MAX_PUSHES_PER_RUN = 60;
+/**
+ * Job alerts are a digest, not one push per hourly run: new jobs wait in meta.pending and go out at
+ * 07:00, 12:00 and 17:00 Gulf time (04, 09, 14 UTC) - at most 3 a day. FORCE_DIGEST=1 sends now.
+ */
+export const DIGEST_HOURS_UTC = [4, 9, 14];
 
 function readJson<T>(p: string, fallback: T): T {
   try {
@@ -67,7 +72,7 @@ async function main() {
   const now = new Date().toISOString();
   const firstRun = !existsSync(OUT);
   const prev = readJson<Feed>(OUT, { updatedAt: now, jobs: [] });
-  const meta = readJson<{ pushed: string[] }>(META, { pushed: [] });
+  const meta = readJson<{ pushed: string[]; pending?: string[] }>(META, { pushed: [] });
   const known = new Map(prev.jobs.map((j) => [j.id, j]));
 
   const extra = async (name: string, p: Promise<Job[]>) => {
@@ -112,10 +117,17 @@ async function main() {
   // ---- push
   const pushed = new Set(meta.pushed);
   const byWorker = await workerSeen(fresh.map((j) => j.id));
-  const toPush = fresh.filter((j) => !pushed.has(j.id) && !byWorker.has(j.id));
+  // new jobs join the waiting digest; it goes out only at a digest hour
+  const pending = new Set((meta.pending ?? []).filter((id) => !pushed.has(id)));
+  if (!firstRun) fresh.filter((j) => !pushed.has(j.id) && !byWorker.has(j.id)).forEach((j) => pending.add(j.id));
+  const digestNow = DIGEST_HOURS_UTC.includes(new Date().getUTCHours()) || process.env.FORCE_DIGEST === '1';
+  const live = new Set(jobs.map((j) => j.id));
+  const toPush = digestNow ? jobs.filter((j) => pending.has(j.id)) : [];
+  [...pending].forEach((id) => { if (!live.has(id)) pending.delete(id); }); // left the feed: drop
   const sa = serviceAccount();
   let sent = 0;
   if (firstRun) console.log('first run: no pushes (everything is "new")');
+  else if (!digestNow) console.log(`not a digest hour: ${pending.size} jobs wait for the next digest`);
   else if (!sa) console.log('FIREBASE_SERVICE_ACCOUNT not set: no pushes');
   else {
     const byTopic = new Map<string, Job[]>();
@@ -125,11 +137,11 @@ async function main() {
       const { title, body } = pushText(list, COUNTRY_EN[list[0]!.country] ?? 'the Gulf');
       try {
         await sendPush(sa, {
-          topic, title, body, channel: list[0]!.sector === 'govt' ? 'govt-jobs' : 'new-jobs',
+          topic, title, body, channel: list[0]!.sector === 'govt' ? 'govt-jobs' : 'new-jobs', tag: `digest-${list[0]!.country}`,
           data: list.length === 1 ? { jobId: list[0]!.id } : { screen: '/', jobIds: list.slice(0, 40).map((j) => j.id).join(',') },
         });
         sent++;
-        list.forEach((j) => pushed.add(j.id));
+        list.forEach((j) => { pushed.add(j.id); pending.delete(j.id); });
       } catch (e) {
         console.log(String(e));
       }
@@ -141,6 +153,7 @@ async function main() {
     updatedAt: now, total: jobs.length, new: fresh.length, pushes: sent,
     sources: Object.fromEntries(results.map((r) => [r.name, r.error ? `error: ${r.error}` : r.jobs.length])),
     pushed: [...pushed].slice(-8000),
+    pending: [...pending].slice(-3000),
   }, null, 1));
   console.log(`pushes sent: ${sent}`);
 }
