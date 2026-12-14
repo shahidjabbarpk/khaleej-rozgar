@@ -3,7 +3,7 @@
     "name": "Khaleej Rozgar",
     "slug": "khaleej-rozgar",
     "scheme": "khaleejrozgar",
-    "version": "1.0.7",
+    "version": "1.0.8",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -24,7 +24,7 @@
     },
     "android": {
       "package": "com.khaleejrozgar.jobs.mza",
-      "versionCode": 8,
+      "versionCode": 9,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#0B6E4F",
