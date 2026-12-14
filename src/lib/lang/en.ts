@@ -319,6 +319,9 @@ export const en = {
   authEmailUsed: 'This email already has an account. Please login instead.',
   authWrongPassword: 'Email or password is incorrect.',
   authTooMany: 'Too many tries. Please wait a few minutes.',
+  authNetwork: 'Could not reach the login server. Check your internet and try again.',
+  authPlayServices: 'Google Play services is missing or out of date on this phone. Update it, or use email.',
+  authRecentLogin: 'For safety, please log out, log in again, then try once more.',
   authGoogleFail: 'Google login failed. Please try again or use email.',
   authGoogleApp: 'Google login works in the Android app. Please use email here.',
 

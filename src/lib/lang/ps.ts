@@ -398,4 +398,7 @@ export const ps: Partial<Record<Key, string>> = {
   alertThisSearchHint: 'کله چې له دې لټون سره سمه نوې دنده راشي خبرتیا',
   searchAlerts: 'زما د لټون خبرتیاوې',
   moreWays: 'د دندې موندلو نورې لارې',
+  authNetwork: 'د ننوتلو سرور ته لاسرسی ونشو. انټرنېټ وګورئ او بیا هڅه وکړئ.',
+  authPlayServices: 'په دې تلیفون کې Google Play خدمتونه نشته یا زاړه دي. تازه یې کړئ یا برېښنالیک وکاروئ.',
+  authRecentLogin: 'د خوندیتوب لپاره ووځئ، بیا ننوځئ، بیا هڅه وکړئ.',
 };

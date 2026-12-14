@@ -398,4 +398,7 @@ export const bn: Partial<Record<Key, string>> = {
   alertThisSearchHint: 'এই সার্চের সাথে মেলে এমন নতুন চাকরি এলে নোটিফিকেশন',
   searchAlerts: 'আমার সার্চ অ্যালার্ট',
   moreWays: 'চাকরি খোঁজার আরও উপায়',
+  authNetwork: 'লগইন সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
+  authPlayServices: 'এই ফোনে Google Play সার্ভিস নেই বা পুরনো। আপডেট করুন বা ইমেইল ব্যবহার করুন।',
+  authRecentLogin: 'নিরাপত্তার জন্য লগ আউট করে আবার লগ ইন করুন, তারপর চেষ্টা করুন।',
 };

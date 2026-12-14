@@ -28,7 +28,7 @@ export function urgency(job: Job, now = Date.now()): Urgency {
 }
 
 /** Jobs older than this never show (and the feed drops them): a 223-day-old job is not a live job. */
-export const MAX_JOB_AGE_DAYS = 60;
+export const MAX_JOB_AGE_DAYS = 45;
 
 /** Days since the job was posted (posted date, else the first time we saw it). */
 export function jobAgeDays(job: Job, now = Date.now()): number {
@@ -38,10 +38,11 @@ export function jobAgeDays(job: Job, now = Date.now()): number {
   return Number.isFinite(at) ? Math.max(0, (now - at) / DAY) : 0;
 }
 
-/** Too old to show: posted more than MAX_JOB_AGE_DAYS ago, unless its last date is still ahead. */
+/** Not shown anywhere: its last date has passed, or (no last date) it was posted more than MAX_JOB_AGE_DAYS ago. */
 export function isStale(job: Job, now = Date.now()): boolean {
   const end = deadlineMs(job);
-  if (end && end >= now) return false;
+  // past its last date = gone, however new; a last date still ahead keeps an older post
+  if (end) return end < now;
   return jobAgeDays(job, now) > MAX_JOB_AGE_DAYS;
 }
 

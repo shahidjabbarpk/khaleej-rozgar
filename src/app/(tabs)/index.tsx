@@ -8,7 +8,6 @@ import { CountryButton } from '@/components/Header';
 import { JobCard } from '@/components/JobCard';
 import { JobTypePicker, JobTypeSheet, useMyTypesLabel } from '@/components/JobTypePicker';
 import { Icon, type IconName, OrgAvatar, Tap, useStatusBar } from '@/components/ui';
-import { BottomBanner } from '@/lib/ads';
 import { ago, isNew, mineMatcher, newestListed } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { CITIES, jobInArea } from '@/lib/places';
@@ -162,7 +161,6 @@ export default function Home() {
           setTypeSheet(false);
           router.push({ pathname: '/jobs', params: { ...(cat ? { cat } : { q: word ?? '' }), ...(city ? { city } : {}) } });
         }} />
-      <BottomBanner />
     </View>
   );
 }

@@ -398,4 +398,7 @@ export const tl: Partial<Record<Key, string>> = {
   alertThisSearchHint: 'Makakuha ng abiso kapag may bagong trabahong tugma sa search na ito',
   searchAlerts: 'Mga search alert ko',
   moreWays: 'Iba pang paraan para maghanap ng trabaho',
+  authNetwork: 'Hindi maabot ang login server. Tingnan ang internet at subukang muli.',
+  authPlayServices: 'Wala o luma ang Google Play services sa phone na ito. I-update ito, o gumamit ng email.',
+  authRecentLogin: 'Para sa seguridad, mag-log out, mag-log in muli, saka subukan ulit.',
 };

@@ -82,3 +82,14 @@ test('worker only accepts official hosts', () => {
   assert.equal(validJob({ ...ok, title: 'Driver, visa fee required' }), false);
   assert.equal(validJob({ ...ok, id: 'bad' }), false);
 });
+
+test('expired or very old jobs are dropped', async () => {
+  const { isStale } = await import('../src/lib/format.ts');
+  const now = Date.parse('2026-12-14T12:00:00Z');
+  const base = { id: 'x', title: 't', source: 'careerjet', firstSeen: '2026-12-10T00:00:00Z' } as any;
+  assert.equal(isStale({ ...base, lastDate: '2026-12-13' }, now), true, 'last date passed, even if new');
+  assert.equal(isStale({ ...base, lastDate: '2026-12-20' }, now), false);
+  assert.equal(isStale({ ...base, postedDate: '2026-06-01' }, now), true, '200 days old');
+  assert.equal(isStale({ ...base, postedDate: '2026-06-01', lastDate: '2027-01-10' }, now), false, 'old post, still open');
+  assert.equal(isStale({ ...base, postedDate: '2026-12-01' }, now), false);
+});

@@ -4,7 +4,6 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CountryButton, Hero } from '@/components/Header';
 import { JobList } from '@/components/JobList';
 import { EmptyState, Icon, SectionTitle, Tap, useStatusBar } from '@/components/ui';
-import { BottomBanner } from '@/lib/ads';
 import { refreshJobs } from '@/lib/feed';
 import { isStale, jobAgeDays, MAX_JOB_AGE_DAYS, sortJobs } from '@/lib/format';
 import { Dropdown } from '@/components/Dropdown';
@@ -87,7 +86,6 @@ export default function Govt() {
         onRefresh={() => { setPulling(true); refreshJobs().catch(() => {}).finally(() => setPulling(false)); }}
         empty={<EmptyState icon="bank-outline" title={t('noGovtJobs')} hint={t('noGovtJobsHint')} />}
       />
-      <BottomBanner />
     </View>
   );
 }

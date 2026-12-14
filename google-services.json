@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "18725941989-tfr1msdk1ct4t9f118t5mcsj6skt0si4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.khaleejrozgar.jobs.mza",
+            "certificate_hash": "52b72ac43809ba70f8835cd1d590d578fc664ada"
+          }
+        },
+        {
           "client_id": "18725941989-784ngveebtfj386dn12udc7rdmivdkiv.apps.googleusercontent.com",
           "client_type": 3
         }

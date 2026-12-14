@@ -162,17 +162,25 @@ function useBannerBox() {
     failed,
     box: h ? { height: h } : { height: 0, overflow: 'hidden' as const },
     onAdLoaded: (d: { height?: number } | undefined) => setH(Math.max(1, Math.round(d?.height ?? 60))),
-    onAdFailedToLoad: () => setFailed(true),
+    onAdFailedToLoad: () => { setFailed(true); setH(0); },
+    retry: () => setFailed(false),
   };
 }
 
 export function BottomBanner() {
   const b = useBannerBox();
   const c = useTheme();
+  const [tries, setTries] = useState(0);
+  // it lives for the whole session now (one banner above the tabs), so a failed load tries again later
+  useEffect(() => {
+    if (!b.failed || tries >= 3) return;
+    const id = setTimeout(() => { b.retry(); setTries((n) => n + 1); }, 90_000);
+    return () => clearTimeout(id);
+  }, [b.failed, tries]);
   if (b.failed || !AD_UNITS.banner) return null;
   return (
     <View style={[{ alignItems: 'center', backgroundColor: c.bg }, b.box]}>
-      <BannerAd unitId={AD_UNITS.banner} size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+      <BannerAd key={tries} unitId={AD_UNITS.banner} size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
         onAdLoaded={b.onAdLoaded} onAdFailedToLoad={b.onAdFailedToLoad} />
     </View>
   );

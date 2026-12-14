@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { NotifPrompt } from '@/components/NotifPrompt';
+import { BottomBanner } from '@/lib/ads';
 import { Icon, type IconName, TAB_BAR_H, Tap, useBottomInset } from '@/components/ui';
 import { useI18n } from '@/lib/i18n';
 import type { Key } from '@/lib/lang/en';
@@ -27,6 +28,10 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
   const current = state.routes[state.index]?.name;
 
   return (
+    <View>
+    {/* ONE banner for all tabs, above the bottom navigation: it stays loaded while switching tabs
+        (no reload per page) and takes no space until an ad is really there */}
+    <BottomBanner />
     <View style={[styles.bar, { backgroundColor: c.card, borderTopColor: c.border, paddingBottom: bottom, height: TAB_BAR_H + bottom }]}>
       {TABS.map((tab) => {
         const focused = tab.name === current;
@@ -48,6 +53,7 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
           </Tap>
         );
       })}
+    </View>
     </View>
   );
 }

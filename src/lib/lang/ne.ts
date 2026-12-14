@@ -398,4 +398,7 @@ export const ne: Partial<Record<Key, string>> = {
   alertThisSearchHint: 'यो खोजसँग मिल्ने नयाँ जागिर आउँदा सूचना',
   searchAlerts: 'मेरा खोज अलर्ट',
   moreWays: 'जागिर खोज्ने अरू तरिका',
+  authNetwork: 'लगइन सर्भरमा पुग्न सकिएन। इन्टरनेट जाँच गरी फेरि प्रयास गर्नुहोस्।',
+  authPlayServices: 'यो फोनमा Google Play सेवा छैन वा पुरानो छ। अपडेट गर्नुहोस् वा इमेल प्रयोग गर्नुहोस्।',
+  authRecentLogin: 'सुरक्षाका लागि लग आउट गरी फेरि लग इन गर्नुहोस्, अनि प्रयास गर्नुहोस्।',
 };

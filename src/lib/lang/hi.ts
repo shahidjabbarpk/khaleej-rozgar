@@ -398,4 +398,7 @@ export const hi: Partial<Record<Key, string>> = {
   alertThisSearchHint: 'इस सर्च से मिलती नई नौकरी आने पर सूचना',
   searchAlerts: 'मेरे सर्च अलर्ट',
   moreWays: 'नौकरी ढूंढने के और तरीके',
+  authNetwork: 'लॉगिन सर्वर तक नहीं पहुँच सके। इंटरनेट जाँचें और फिर कोशिश करें।',
+  authPlayServices: 'इस फ़ोन में Google Play सेवाएँ नहीं हैं या पुरानी हैं। अपडेट करें या ईमेल इस्तेमाल करें।',
+  authRecentLogin: 'सुरक्षा के लिए लॉग आउट करें, फिर से लॉग इन करें, फिर कोशिश करें।',
 };

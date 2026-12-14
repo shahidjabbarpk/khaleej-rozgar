@@ -28,7 +28,15 @@ const ERRORS: Record<string, string> = {
   'auth/wrong-password': 'authWrongPassword',
   'auth/user-not-found': 'authWrongPassword',
   'auth/too-many-requests': 'authTooMany',
-  'auth/network-request-failed': 'offline',
+  'auth/network-request-failed': 'authNetwork',
+  'auth/credential-already-in-use': 'authEmailUsed',
+  'auth/account-exists-with-different-credential': 'authEmailUsed',
+  'auth/requires-recent-login': 'authRecentLogin',
+  // Google Sign-In (native) status codes
+  NETWORK_ERROR: 'authNetwork',
+  '7': 'authNetwork',
+  PLAY_SERVICES_NOT_AVAILABLE: 'authPlayServices',
+  SIGN_IN_REQUIRED: 'authGoogleFail',
 };
 
 /** After any login: the uid may have changed, so re-read profile + admin flag for it. */
@@ -65,7 +73,11 @@ export function AuthCard({ onDone, title, style }: { onDone?: () => void; title?
         onDone?.();
       }
     } catch (e: any) {
-      setErr(String(e?.message).includes('google-web') ? t('authGoogleApp') : t((ERRORS[e?.code] ?? 'authGoogleFail') as any));
+      // a truthful message, with the error code so a failure can be reported and fixed
+      const code = String(e?.code ?? e?.message ?? '');
+      if (String(e?.message).includes('google-web')) setErr(t('authGoogleApp'));
+      else if (ERRORS[code]) setErr(t(ERRORS[code] as any));
+      else setErr(`${t('authGoogleFail')} (${code || 'unknown'})`);
     } finally {
       setBusy(null);
     }

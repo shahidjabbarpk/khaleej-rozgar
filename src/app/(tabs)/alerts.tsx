@@ -5,7 +5,6 @@ import { SwitchRow } from '@/components/SwitchRow';
 import { Hero } from '@/components/Header';
 import { JobTypePicker, useMyTypesLabel } from '@/components/JobTypePicker';
 import { EmptyState, Icon, type IconName, SectionTitle, Tap, useStatusBar } from '@/components/ui';
-import { BottomBanner } from '@/lib/ads';
 import { track } from '@/lib/analytics';
 import { useI18n } from '@/lib/i18n';
 import { openAlertTarget } from '@/lib/nav';
@@ -119,7 +118,6 @@ export default function Alerts() {
         <JobTypePicker visible={picker} onClose={() => setPicker(false)} onSaved={() => setPicker(false)}
           title={t('alertCategories')} saveLabel={t('save')} />
       </ScrollView>
-      <BottomBanner />
     </View>
   );
 }

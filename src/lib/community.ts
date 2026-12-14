@@ -175,6 +175,7 @@ export async function deleteAccount() {
     ...(await getDocs(query(collection(db, 'seekers'), where('ownerUid', '==', uid)))).docs.map((d) => d.ref),
     ...(await getDocs(collection(db, 'profiles', uid, 'blocked'))).docs.map((d) => d.ref),
     doc(db, 'profiles', uid),
+    doc(db, 'verifyRequests', uid), // company name / email / CR number sent for the verified badge
   ];
   // a batch holds at most 500 writes
   for (let i = 0; i < refs.length; i += 450) {

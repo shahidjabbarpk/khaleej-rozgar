@@ -7,7 +7,6 @@ import { Dropdown } from '@/components/Dropdown';
 import { Hero } from '@/components/Header';
 import { LinkRow, SwitchRow } from '@/components/SwitchRow';
 import { confirmAction, SectionTitle, useStatusBar } from '@/components/ui';
-import { BottomBanner } from '@/lib/ads';
 import { communityReady, deleteAccount, signOutUser } from '@/lib/community';
 import { PRIVACY_URL, SUPPORT_EMAIL, TERMS_URL } from '@/lib/config';
 import { openStoreListing, shareApp } from '@/lib/engagement';
@@ -109,7 +108,6 @@ export default function Me() {
         </View>
         <Text style={[styles.version, tf(), { color: c.faint }]}>{t('appName')} • {t('version')} {Constants.expoConfig?.version ?? ''}</Text>
       </ScrollView>
-      <BottomBanner />
     </View>
   );
 }

@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { Hero } from '@/components/Header';
 import { JobList } from '@/components/JobList';
 import { EmptyState, useStatusBar } from '@/components/ui';
-import { BottomBanner } from '@/lib/ads';
 import { useI18n } from '@/lib/i18n';
 import { useApp } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
@@ -20,7 +19,6 @@ export default function Saved() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <JobList jobs={saved} header={<View style={{ marginBottom: 12 }}><Hero title={t('savedJobs')} subtitle={saved.length ? `${saved.length} ${t('jobsWord')}` : undefined} /></View>}
         empty={<EmptyState icon="heart-outline" title={t('savedEmpty')} hint={t('savedEmptyHint')} />} />
-      <BottomBanner />
     </View>
   );
 }
