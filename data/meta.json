@@ -1,19 +1,19 @@
 {
- "updatedAt": "2027-01-02T07:23:20.616Z",
- "total": 25198,
- "new": 262,
+ "updatedAt": "2027-01-02T08:23:20.004Z",
+ "total": 25250,
+ "new": 76,
  "pushes": 0,
  "sources": {
   "dubaicareers": 216,
   "smartrecruiters:DeliveryHero": 101,
   "greenhouse:careem": 3,
   "greenhouse:tamara": 34,
-  "workable:foodics": 18,
-  "workable:salla": 24,
-  "workable:lucidya": 35,
+  "workable:foodics": "error: https://apply.workable.com/api/v1/widget/accounts/foodics -> 429",
+  "workable:salla": "error: https://apply.workable.com/api/v1/widget/accounts/salla -> 429",
+  "workable:lucidya": "error: https://apply.workable.com/api/v1/widget/accounts/lucidya -> 429",
   "amazon": 137,
-  "careerjet": 264,
-  "jooble": 993
+  "careerjet": "error: careerjet unreachable: The operation was aborted due to timeout",
+  "jooble": 711
  },
  "pushed": [
   "ca-8571793721dec872",
@@ -8685,7 +8685,6 @@
   "ca-57355863cd6fa18c",
   "ca-f052b83424366269",
   "jo-e8e135bd14bbae25",
-  "jo-0967fccc1c06d50f",
   "jo-008e53361559d851",
   "jo-12f756a5deb034a7",
   "ca-71b6b7d24ec742b3",
@@ -9073,7 +9072,6 @@
   "jo-7ab2fffa8750e3e6",
   "ca-8ce8aa548f43fb5a",
   "ca-270e2d7ebb3ca91b",
-  "ca-2d7d96435f764e6d",
   "jo-b7f873fc5592fa9b",
   "ca-4b2f46bcc8e1c1d7",
   "ca-fb5b4676ef01a887",
@@ -9095,7 +9093,6 @@
   "ca-6cfa1fc87d09b7a4",
   "ca-ccef046746ff000a",
   "ca-5c4ad1e1ee2edc89",
-  "ca-da0df5763ea3025b",
   "ca-26f10e3d0401efcc",
   "ca-46320569baf3f9bf",
   "ca-9732a9b79a75b961",
@@ -9242,7 +9239,6 @@
   "ca-fd5287bfcb20b6a3",
   "ca-44bd77149813bfb9",
   "jo-4ac0e52fd1daba16",
-  "jo-2b127aa615760c5c",
   "ca-6ffe3ea23052685f",
   "ca-dfe2f2716476aab2",
   "jo-2e975bca813ce31d",
@@ -9279,7 +9275,6 @@
   "ca-d8e90dd0bf1c3c64",
   "ca-3a95958eefd9f378",
   "jo-1fd1a49ac3b45ac6",
-  "jo-e195c449c20cda45",
   "ca-9a0d799267751555",
   "ca-f674171f5779098d",
   "ca-c88292e4dd4a7a57",
@@ -9292,6 +9287,11 @@
   "jo-06a9522bab180e8c",
   "jo-7c2f8dd5013c67a1",
   "jo-61c2b04336310f34",
-  "jo-42402a43f1e3026d"
+  "jo-42402a43f1e3026d",
+  "jo-34fc653690af489a",
+  "jo-1b95eb0040bf8c44",
+  "jo-2a06fc6ba6613b02",
+  "jo-ecc8b74e322485f0",
+  "jo-42ba3659d3223f0f"
  ]
 }
